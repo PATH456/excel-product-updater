@@ -5,8 +5,16 @@ an Excel spreadsheet, review them, and approve them for the store website.
 
 ## Current status
 
-We are starting with documentation only. There is no working importer and
-nothing to install or run yet.
+The first working piece is a reusable Django app that adds
+`Cập nhật giá từ file Excel` to the Admin dashboard and sidebar, under
+`Cập nhật giá sản phẩm`. The entry opens a Vietnamese Excel upload form.
+The form accepts a nonempty file with a `.xlsx` extension and confirms receipt.
+Reading workbook contents, matching, and database price updates are not
+implemented yet. The extension check alone does not verify workbook contents.
+
+Requires Python 3.10+ and Django `>=4.2,<5.3`. The Admin page is checked on
+Django 4.2 and 5.2. Your existing Django 4.2 project does not need a Django
+upgrade to install this app. Test integration in a development copy first.
 
 The goal is to learn by building one small piece at a time. Add a file or tool
 when we need it, understand what it does, and document it here. All project
@@ -18,8 +26,85 @@ instructions and notes live in this README.
 - `.gitignore`: tells Git which local files to leave out of commits, such as
   private spreadsheets, passwords, and generated Python files.
 - `LICENSE`: contains the project's existing MIT license.
+- `pyproject.toml`: defines the locally installable app and its Django dependency.
+- `excel_product_updater/`: contains the app, Admin entry, model migrations,
+  upload form (`forms.py`), and Vietnamese page template.
+- `demo/` and `manage.py`: provide a local Django project for trying the page.
+- `tests/`: checks navigation, login, Vietnamese rendering, and file uploads.
 
 Git also keeps a hidden `.git/` directory for version history.
+
+## Try the local Admin page
+
+From the downloaded repository, create an isolated environment and install the app:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e . "Django>=4.2,<4.3"
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py runserver
+```
+
+Open `http://127.0.0.1:8000/admin/`, sign in, and click
+`Cập nhật giá từ file Excel`. Choose a `.xlsx` file and click
+`Tải lên tệp Excel`. A successful upload shows `Đã nhận tệp` and the filename.
+Missing files, empty files, and other filename extensions produce Vietnamese
+errors. Uppercase `.XLSX` is accepted; `.xls`, `.xlsm`, and `.csv` are not.
+The correct extension is `.xlsx`, not `.xlxs`.
+
+Uploads are handled for the current request only. The app does not save files
+to permanent storage, read spreadsheet rows, or change product prices. Django
+may use temporary files while receiving uploads. No product database is needed.
+The demo uses a local, Git-ignored SQLite database. Its settings are for local
+development only and must not be used to deploy a website.
+
+## Add the app to an existing Django project
+
+For your Django 4.2 website, install the app into its development environment
+while keeping Django on the 4.2 series:
+
+```bash
+python -m pip install /path/to/excel-product-updater "Django>=4.2,<4.3"
+```
+
+Then add the app to the website's existing settings:
+
+```python
+INSTALLED_APPS = [
+    # Existing Django apps, including django.contrib.admin...
+    "excel_product_updater",
+]
+
+LANGUAGE_CODE = "vi"
+```
+
+Keep the website's existing Admin URL configuration. Run
+`python manage.py migrate` and restart the website. No additional URL entry or
+product field mapping is needed for this first page. Django's normal Admin
+setup, including app template discovery (`APP_DIRS = True`), is required.
+
+Anyone who can access Django Admin can see the entry and upload a file. The
+tool does not require an additional user or group permission. Django's normal
+Admin login and CSRF protection remain in place. This applies to this tool;
+it does not change permissions for other parts of the website's Admin.
+
+The initial integration uses Django's default Admin site.
+
+The migrations record model metadata without creating a price update table or
+requiring a custom access permission. No existing product models or Admin
+templates are modified. The
+tool's page renders in Vietnamese; `LANGUAGE_CODE = "vi"` also makes Django's
+built-in Admin interface Vietnamese site-wide.
+
+The implementation stays small: `models.py` defines the navigation label,
+`admin.py` connects the page to Admin, `forms.py` validates the
+uploaded filename and required file, and the HTML template supplies Vietnamese
+content. The navigation methods make the entry visible to all Admin users
+without an Add link. The only exposed route opens
+the page; there are no record-editing routes. The demo and tests are development
+aids and are not included in the installed app.
 
 ## What we want to build
 
@@ -29,9 +114,9 @@ Git also keeps a hidden `.git/` directory for version history.
 4. Show proposed price changes for staff review.
 5. Let the website apply only the changes staff approve.
 
-The first coding step will be a small Python script that opens a made-up
-spreadsheet and prints its rows. We will explain the script and anything it
-needs before adding more features.
+The Admin entry, page, and upload form are implemented. Next, read and validate
+the workbook contents and the three supported columns using made-up data before
+implementing product matching or price updates.
 
 ## Planned spreadsheet rules
 
@@ -99,8 +184,19 @@ transaction. Check existing price display, discount badges, and sorting when
 integrating the price update. The current scope updates stored prices only;
 changing the global price visibility setting is a separate decision.
 
-Customer-facing and staff-facing text should be Vietnamese. Code identifiers,
-comments, and project documentation should be English.
+The tool is intended for Vietnamese users. All customer-facing and staff-facing
+text must be Vietnamese, including every part of the Django Admin workflow:
+navigation, page titles, field labels, buttons, upload instructions, validation
+errors, matching explanations, preview tables, confirmation messages, and update
+results. Do not expose raw English exceptions as user-facing messages.
+
+Use Vietnamese labels such as `Cập nhật giá từ file Excel` for the Admin entry,
+`Tải lên tệp Excel` for upload, `Xem trước thay đổi` for preview, and
+`Xác nhận cập nhật giá` for confirmation. Keep Vietnamese accents throughout
+the interface, including spreadsheet headers such as `Mã hàng`, `Tên hàng`, and
+`Giá bán`.
+
+Code identifiers, comments, and project documentation should be English.
 
 ## How we will check our work
 
@@ -113,7 +209,15 @@ in the website project.
 
 Useful future examples include a valid match with a positive price, ambiguous
 matches, a conflicting name, zero, a negative price, and a price containing text.
-No examples or tests are implemented yet.
+Importer examples and tests will be added when Excel reading is implemented.
+
+Run the existing Admin tests and Django configuration checks with:
+
+```bash
+python manage.py test tests
+python manage.py check
+python manage.py makemigrations --check --dry-run
+```
 
 ## Keeping the scope small
 
@@ -122,9 +226,9 @@ products, inventory updates, scheduled imports, complex spreadsheets, and
 supporting multiple store platforms are outside the initial scope. Updating
 columns other than price is also deferred.
 
-Packaging, publishing, build tools, and automated checks can be introduced when
-needed. If we later publish a Python package, confirm its name first and check
-that it installs correctly.
+Local packaging is included so developers can install the app into a Django
+project. The package has not been published. If we later publish a Python
+package, confirm its name first and check that it installs correctly.
 
 Never commit customer spreadsheets, catalog exports, databases, or credentials.
 Use `private_data/` for local private files; it is ignored by Git. Review changes

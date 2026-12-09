@@ -1,0 +1,29 @@
+{% extends "admin/base_site.html" %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">Trang chủ</a>
+  &rsaquo; Cập nhật giá từ file Excel
+</div>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+  <p>Công cụ hỗ trợ cập nhật giá sản phẩm từ tệp Excel.</p>
+  <p>Các cột sẽ được sử dụng: <strong>Mã hàng</strong>, <strong>Tên hàng</strong> và <strong>Giá bán</strong>.</p>
+  {% if uploaded_name %}
+  <p role="status">Đã nhận tệp: <strong>{{ uploaded_name }}</strong>.</p>
+  {% endif %}
+  <p>Hiện tại, công cụ chỉ nhận tệp và kiểm tra đuôi .xlsx. Chức năng đọc dữ liệu và cập nhật giá chưa khả dụng.</p>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% if form.errors %}
+    <p class="errornote" role="alert">Vui lòng kiểm tra lỗi bên dưới và chọn lại tệp.</p>
+    {% endif %}
+    {{ form.as_p }}
+    <div class="submit-row">
+      <input type="submit" value="Tải lên tệp Excel" class="default">
+    </div>
+  </form>
+</div>
+{% endblock %}
