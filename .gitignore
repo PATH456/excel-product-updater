@@ -22,3 +22,6 @@ private_data/
 *.sqlite3
 *.sqlite3-*
 *.sql
+
+# The only versioned spreadsheet is generated entirely from synthetic data.
+!examples/demo_prices.xlsx

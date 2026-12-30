@@ -12,6 +12,6 @@ class Migration(migrations.Migration):
     operations = [
         migrations.AlterModelOptions(
             name='priceupdate',
-            options={'default_permissions': (), 'managed': False, 'verbose_name': 'Cập nhật giá từ file Excel', 'verbose_name_plural': 'Cập nhật giá từ file Excel'},
+            options={'default_permissions': (), 'managed': False, 'verbose_name': 'Update prices from Excel', 'verbose_name_plural': 'Update prices from Excel'},
         ),
     ]

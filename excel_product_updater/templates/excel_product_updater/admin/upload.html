@@ -1,0 +1,6 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<p><a href="{% url 'admin:excel_product_updater_product_changelist' %}">Products</a> · <a href="{% url 'admin:excel_product_updater_priceimporthistory_changelist' %}">Import history</a></p>
+<p>Limits: 5 MiB upload, 50 MiB decompressed, 100 columns, 10000 data rows including blank rows.</p>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}<input type="submit" value="Upload and apply prices"></form>
+{% endblock %}

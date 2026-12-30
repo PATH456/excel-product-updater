@@ -1,235 +1,355 @@
-# excel-product-updater
+# Excel product price updater
 
-A project to help store staff prepare product price updates from
-an Excel spreadsheet, review them, and approve them for the store website.
+A standalone Django application for staff to update product prices from `.xlsx`
+spreadsheets. Django Admin is the complete interface: manage products, upload
+prices, inspect every outcome, and revisit persistent import history. The
+application uses SQLite and synthetic demonstration data. All interface text,
+spreadsheet headers, and documentation are English.
 
-## Current status
+There is no separate frontend, API, crawler, preview approval stage, currency
+conversion, or background worker. Valid, unambiguous groups apply immediately;
+row errors leave unrelated valid groups free to update.
 
-The first working piece is a reusable Django app that adds
-`Cập nhật giá từ file Excel` to the Admin dashboard and sidebar, under
-`Cập nhật giá sản phẩm`. The entry opens a Vietnamese Excel upload form.
-The form accepts a nonempty file with a `.xlsx` extension and confirms receipt.
-Reading workbook contents, matching, and database price updates are not
-implemented yet. The extension check alone does not verify workbook contents.
+## Local setup
 
-Requires Python 3.10+ and Django `>=4.2,<5.3`. The Admin page is checked on
-Django 4.2 and 5.2. Your existing Django 4.2 project does not need a Django
-upgrade to install this app. Test integration in a development copy first.
+Use Python 3.10–3.14 and Django 5.2 LTS. Prefer a currently maintained Python
+version for new installations, such as Python 3.12 or 3.14. Django 5.2 receives
+extended support through April 2028 and supports these Python versions; see the
+[Django release notes](https://docs.djangoproject.com/en/5.2/releases/5.2/).
+Dependencies are Django, openpyxl, and defusedxml (safe XML parsing).
 
-The goal is to learn by building one small piece at a time. Add a file or tool
-when we need it, understand what it does, and document it here. All project
-instructions and notes live in this README.
-
-## Files in this project
-
-- `README.md`: explains the project, decisions, and how to use it as it grows.
-- `.gitignore`: tells Git which local files to leave out of commits, such as
-  private spreadsheets, passwords, and generated Python files.
-- `LICENSE`: contains the project's existing MIT license.
-- `pyproject.toml`: defines the locally installable app and its Django dependency.
-- `excel_product_updater/`: contains the app, Admin entry, model migrations,
-  upload form (`forms.py`), and Vietnamese page template.
-- `demo/` and `manage.py`: provide a local Django project for trying the page.
-- `tests/`: checks navigation, login, Vietnamese rendering, and file uploads.
-
-Git also keeps a hidden `.git/` directory for version history.
-
-## Try the local Admin page
-
-From the downloaded repository, create an isolated environment and install the app:
+From the repository root on Linux/macOS:
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -e . "Django>=4.2,<4.3"
+python -m pip install -r requirements.txt
 python manage.py migrate
 python manage.py createsuperuser
-python manage.py runserver
+python manage.py seed_demo
+python manage.py runserver --insecure
 ```
 
-Open `http://127.0.0.1:8000/admin/`, sign in, and click
-`Cập nhật giá từ file Excel`. Choose a `.xlsx` file and click
-`Tải lên tệp Excel`. A successful upload shows `Đã nhận tệp` and the filename.
-Missing files, empty files, and other filename extensions produce Vietnamese
-errors. Uppercase `.XLSX` is accepted; `.xls`, `.xlsm`, and `.csv` are not.
-The correct extension is `.xlsx`, not `.xlxs`.
+On Windows, activate with `.venv\Scripts\activate` and use `python` to create
+the virtual environment. Open <http://127.0.0.1:8000/admin/> and sign in.
 
-Uploads are handled for the current request only. The app does not save files
-to permanent storage, read spreadsheet rows, or change product prices. Django
-may use temporary files while receiving uploads. No product database is needed.
-The demo uses a local, Git-ignored SQLite database. Its settings are for local
-development only and must not be used to deploy a website.
+1. Open **Products**. Add or edit products as needed.
+2. Under **Product price management**, open **Upload prices from Excel**.
+3. Choose [examples/demo_prices.xlsx](examples/demo_prices.xlsx) and submit.
+4. Inspect the summary and all results, including skipped rows, across pages.
+5. Follow **Price import history** to revisit any import. **Products** shows
+   current prices; result pages show historical imported or proposed prices.
 
-## Add the app to an existing Django project
-
-For your Django 4.2 website, install the app into its development environment
-while keeping Django on the 4.2 series:
+`seed_demo` creates four made-up products without duplicates. Repeating it
+preserves existing prices and names. The example's first upload after seeding
+produces 2 Updated, 1 Unchanged, 2 Needs review, and 2 Skipped grouped results
+from 8 source rows. A later upload may have more Unchanged results.
+Regenerate the example with:
 
 ```bash
-python -m pip install /path/to/excel-product-updater "Django>=4.2,<4.3"
+python scripts/create_example.py
 ```
 
-Then add the app to the website's existing settings:
+No store database or private workbook is needed. The old ignored
+`demo.sqlite3`, if present, is left untouched. The standalone application uses
+`db.sqlite3`, which is also ignored. The existing migration history is retained;
+migration `0003` replaces the old tableless navigation entry with real models.
 
-```python
-INSTALLED_APPS = [
-    # Existing Django apps, including django.contrib.admin...
-    "excel_product_updater",
-]
+These settings are for local use: `DEBUG=False`, a public local-only secret,
+loopback hosts and SQLite. No `.env` file or real credentials are necessary.
+Use `runserver --insecure` for local testing so Django serves Admin CSS and
+JavaScript with debugging disabled. This flag is only for the development
+server. Do not expose the development server publicly. Deployment configuration is
+outside this project's scope.
 
-LANGUAGE_CODE = "vi"
-```
+## Access control
 
-Keep the website's existing Admin URL configuration. Run
-`python manage.py migrate` and restart the website. No additional URL entry or
-product field mapping is needed for this first page. Django's normal Admin
-setup, including app template discovery (`APP_DIRS = True`), is required.
+Use Django's built-in users and groups. A user must be active staff and have
+`excel_product_updater.change_product` to upload prices or view import history
+and results. Superusers have this permission automatically. Grant the Product
+view/add/delete permissions separately as appropriate. Users with only the view
+permission can browse products but cannot import or inspect audit history.
+The Admin dashboard and sidebar show **Products**, **Upload prices from Excel**,
+and **Price import history** together under **Product price management**.
+The workflow entries use proxy model registrations, share the existing product
+and import tables, and expose no record editing routes of their own.
 
-Anyone who can access Django Admin can see the entry and upload a file. The
-tool does not require an additional user or group permission. Django's normal
-Admin login and CSRF protection remain in place. This applies to this tool;
-it does not change permissions for other parts of the website's Admin.
+Upload forms require CSRF tokens. Spreadsheet values and filenames are escaped
+by Django templates. Upload submission IDs are signed, tied to the uploader, and
+valid for one hour. No custom authentication is used.
 
-The initial integration uses Django's default Admin site.
+## Workbook contract
 
-The migrations record model metadata without creating a price update table or
-requiring a custom access permission. No existing product models or Admin
-templates are modified. The
-tool's page renders in Vietnamese; `LANGUAGE_CODE = "vi"` also makes Django's
-built-in Admin interface Vietnamese site-wide.
+Only standard, unencrypted `.xlsx` files are supported. The importer validates
+the ZIP/XML contents and rejects macro-enabled workbooks even if renamed.
+The **first worksheet** supplies data; later worksheets are ignored for price
+updates but still undergo archive and physical dimension safety checks.
 
-The implementation stays small: `models.py` defines the navigation label,
-`admin.py` connects the page to Admin, `forms.py` validates the
-uploaded filename and required file, and the HTML template supplies Vietnamese
-content. The navigation methods make the entry visible to all Admin users
-without an Add link. The only exposed route opens
-the page; there are no record-editing routes. The demo and tests are development
-aids and are not included in the installed app.
+All three headers must appear on one row within the first 25 rows:
 
-## What we want to build
-
-1. Read a single worksheet from an Excel `.xlsx` file.
-2. Check its columns and product rows, explaining any problems.
-3. Find existing website products that match the spreadsheet products.
-4. Show proposed price changes for staff review.
-5. Let the website apply only the changes staff approve.
-
-The Admin entry, page, and upload form are implemented. Next, read and validate
-the workbook contents and the three supported columns using made-up data before
-implementing product matching or price updates.
-
-## Planned spreadsheet rules
-
-The first version reads only these columns. The supplied spreadsheet contains
-all three (`Mã hàng` in column C, `Tên hàng` in column E, and `Giá bán` in column H).
-Find columns by their headers rather than fixed positions.
-
-| Column | Meaning |
+| Header | Meaning |
 | --- | --- |
-| `Mã hàng` | Product code used to find a matching website product |
-| `Tên hàng` | Product name used to find and verify the match |
-| `Giá bán` | Selling price to write to the matched website product |
+| Product Code | Exact match after the normalization below |
+| Product Name | Source context saved for troubleshooting; never fuzzy matched |
+| Price | Proposed stored price |
 
-Other spreadsheet columns are ignored for now. Support for them can be added
-later as separate features.
+Header matching ignores case, trims whitespace, and collapses repeated
+whitespace. Columns can be reordered and extra columns are allowed. Duplicate
+required headers in the header search region are rejected, as are missing
+headers. Data starts immediately after the header row. Entirely blank rows are
+ignored; a row with only an extra-column value is not blank and requires review
+for its missing code. Blank rows still consume the physical row budget.
 
-- Use valid positive prices. Skip zero-price rows. Report negative or invalid
-  prices.
-- Use Python's `Decimal` type for money when price handling is implemented.
-- Update existing products only. Never create products from the spreadsheet.
-- For approved matches, replace only the website product's price with `Giá bán`.
-  Do not change names, codes, brands, descriptions, promotions, inventory,
-  comparison prices, or price visibility settings.
-- Leave absent, unmatched, uncertain, and unapproved products unchanged.
-- Show the matched website product, current price, and proposed price before
-  saving. Require staff approval.
+Original selected cell values, Excel cell types, and worksheet row numbers are
+saved for every processed row. Values are saved as strings for JSON safety;
+extra-column values and the uploaded workbook itself are not retained. Numeric
+cell display formats are not used. This means a numeric code displayed as
+`00123` still has the underlying code `123`.
 
-Required fields, blank values, duplicate handling, price limits, and rounding
-still need precise rules as we implement them.
+### Product codes
 
-## Planned product matching
+A code is normalized by uppercasing, removing all Unicode whitespace and
+removing ASCII hyphens (`-`). Other punctuation and suffixes are preserved.
+For example, ` demo-tv100-a ` and `DEMO TV100 A` match `DEMOTV100A`;
+`DEMO-TV100-A2` is distinct. Slashes, periods, parentheses and non-ASCII dashes
+remain meaningful. No transliteration or fuzzy matching is performed.
 
-Use both `Mã hàng` and `Tên hàng` to find and verify existing website products.
-Start by looking for the complete spreadsheet product code in the website
-product name, then use the spreadsheet product name to check the candidate.
-Ignore capitalization and surrounding whitespace, but preserve punctuation and
-model suffixes. For example, `DEMO-FR100-A` must not match `DEMO-FR100-A2`.
+Product codes are required, at most 100 characters on the product model, and
+unique by a stored normalized key. Admin validates collisions and the database
+has a unique constraint. Normal creation and `save()` compute that key.
+Do not use `bulk_create()` or `QuerySet.update()` to change codes in application
+code: they bypass model normalization. The importer independently groups actual
+stored codes, so legacy/raw inconsistent data that produces multiple matches
+requires review rather than selecting a product arbitrarily.
 
-Multiple candidates or conflicting product names require review. Never
-automatically choose an uncertain match. Full product names do not need to be
-identical. The exact name-checking rules still need to be defined and tested
-against website products; matching has not been implemented yet.
+**Store codes with leading zeros as text in Excel.** Text `00123` and `123`
+are different codes. Integer numeric codes are accepted; fractions, boolean
+codes and dates are rejected. Formulas in code or price cells require review.
+Copy and use **Paste Special → Values** before uploading. Formula evaluation is
+never performed. Product names are context only, including when they differ
+from the stored name.
 
-## Website integration, later
+### Prices
 
-Keep Excel reading, validation, and matching separate from the website. That
-Python code should return proposed changes and explanations without writing to
-the store database. The website will handle staff access, uploads, previews,
-confirmation, and saving.
+This app uses one unit of money chosen by its operator, without a currency
+field or conversion. Prices are stored as `Decimal`, with two decimal places,
+from **0 through 9999999999.99**. Positive prices can update products. Zero
+prices are **Skipped** to avoid accidentally making a product free; authorized
+manual Admin edits can explicitly set a price to zero.
 
-Notes from the original project brief, not independently checked:
+Numeric Excel cells use their underlying numeric value, regardless of display
+formatting. Numeric values must fit the range and represent exact cents; no
+rounding is applied. Python converts the numeric value's decimal string into
+`Decimal`; price calculations do not use floating-point arithmetic.
 
-- The website uses Django 4.2, Django REST Framework, and Next.js App Router.
-- Product fields include `id`, `name`, `brand`, `model_number`, `price`,
-  `description`, and `compare_price`. Model numbers were reported as empty.
-- The price field is `DecimalField(max_digits=12, decimal_places=2)`.
-- A global `SHOW_PRICES = false` currently hides numeric prices. Updating the
-  database alone will not make them visible.
-- Price visibility and store promotion features are deferred. No new website
-  fields are required by the current price-only scope.
+Text prices must be unsigned digits with an optional decimal point followed by
+one or two decimal digits. Surrounding whitespace is ignored. Use `15000`,
+`15000.0`, or `15000.00`. Do not use commas, grouping spaces, currency symbols,
+exponents, or thousands separators. **Text `15.000` is rejected**, because it
+may mean fifteen thousand. Even redundant third/fourth fractional digits in
+text are rejected. An underlying numeric value of `15` displayed as `15.000`
+is accepted as fifteen. Set the actual Excel numeric value deliberately.
 
-The website will need to keep reviewed changes on the server, detect products
-changed since preview, and save approved updates together in a database
-transaction. Check existing price display, discount badges, and sorting when
-integrating the price update. The current scope updates stored prices only;
-changing the global price visibility setting is a separate decision.
+Negative, missing, nonnumeric, nonfinite and excessive-precision prices require
+review. They never silently round or overwrite an existing price.
 
-The tool is intended for Vietnamese users. All customer-facing and staff-facing
-text must be Vietnamese, including every part of the Django Admin workflow:
-navigation, page titles, field labels, buttons, upload instructions, validation
-errors, matching explanations, preview tables, confirmation messages, and update
-results. Do not expose raw English exceptions as user-facing messages.
+## Groups, outcomes, and history
 
-Use Vietnamese labels such as `Cập nhật giá từ file Excel` for the Admin entry,
-`Tải lên tệp Excel` for upload, `Xem trước thay đổi` for preview, and
-`Xác nhận cập nhật giá` for confirmation. Keep Vietnamese accents throughout
-the interface, including spreadsheet headers such as `Mã hàng`, `Tên hàng`, and
-`Giá bán`.
+Rows with the same normalized code form one group. Every source row remains
+in that group's result. Each missing-code row gets a separate result.
+Counts always describe **groups**, not spreadsheet rows.
 
-Code identifiers, comments, and project documentation should be English.
+| Situation | Outcome | Behavior |
+| --- | --- | --- |
+| Exactly one product, valid positive price differs | Updated | Apply once |
+| Exactly one product, price already equal | Unchanged | Record history; no product write or timestamp change |
+| Equal positive duplicate prices, all rows valid | Updated or Unchanged | One result and at most one write; preserve every source row |
+| Conflicting duplicates, any invalid duplicate, or any zero in a duplicate group | Needs review | Block the entire group, including equal zero duplicates |
+| Missing code, invalid code or price, formula, ambiguous database match | Needs review | Keep existing prices |
+| Unknown code with otherwise valid positive price | Skipped | Explain the missing match; do not create a product |
+| Single zero-price row | Skipped | Keep existing price |
+| Product changes during processing | Needs review | Preserve the concurrent edit; upload again after review |
 
-## How we will check our work
+Validation errors take priority over matching: an unknown code with an invalid
+price requires review. A valid source price is retained as a proposed price
+where available, even for skipped/review results. Conflicting duplicate prices
+have no single proposed price; inspect each source row.
 
-Use made-up data. As behavior is added, check valid and invalid prices, missing
-or duplicate columns and codes, similar product codes, conflicting product names,
-and unmatched products. Verify that ignored columns do not change website
-fields. Add automated tests when there is
-behavior to test. Website approval and database behavior need separate checks
-in the website project.
+An import stores uploader reference and username snapshot, original filename,
+worksheet, start/finish timestamps, status, grouped outcome counts, and a safe
+failure message. A result stores product reference, product code/name snapshots
+(or source context when unmatched), source rows, previous price, proposed/applied
+price, outcome and explanation. Import history has 30 imports per page; results
+have 50 groups per page and include **all four outcomes**. Empty counts on a
+failed import mean no successful results were committed.
 
-Useful future examples include a valid match with a positive price, ambiguous
-matches, a conflicting name, zero, a negative price, and a price containing text.
-Importer examples and tests will be added when Excel reading is implemented.
+Deleting a product or user sets its audit reference to null. Snapshots remain.
+Historical imported prices do not change when a later import or manual edit
+changes the product's current price. Imports are not editable/deletable through
+the Admin interface. Database operators can still alter/delete records; this is
+an application audit trail, not tamper-proof accounting storage.
 
-Run the existing Admin tests and Django configuration checks with:
+## Data flow and reliability
+
+`forms.py` validates the upload envelope and signed submission ID.
+`services/excel_prices.py` then:
+
+1. Creates a persistent Processing import identified by that submission UUID.
+2. Takes a product snapshot without acquiring write locks.
+3. Checks archive limits and worksheet coordinates, parses the first sheet,
+   validates prices/codes, and groups/classifies rows.
+4. Starts a transaction and writes the pending import row first. On SQLite this
+   acquires the write lock before rereading products; `select_for_update()` alone
+   would not lock SQLite rows.
+5. Rechecks the full candidate snapshots for accepted groups, including product
+   IDs, code, name, price, and modification timestamp. Changes, deletion, or new
+   ambiguity require review. Changed accepted prices also use a conditional
+   update against the original snapshot. Unchanged results never issue an update.
+6. Saves all result records, outcome counts and Completed status in the same
+   transaction as product changes.
+
+Ordinary row errors do not stop other groups. An unexpected application/audit
+failure rolls back **all product changes and results for that import**. A
+separate update retains the failed import when the database is available.
+Unexpected exceptions are logged server-side with the import ID; staff get a
+safe explanation without internal exception details. Workbook validation errors
+are safe English messages. A storage outage can prevent even the failure marker
+from saving; recovery is available once the database returns.
+
+The pre-parse snapshot, locked recheck, and conditional write cover different
+parts of the race: edits while parsing, ambiguity/deletion after classification,
+and a final changed-row guard. They are deliberately retained from the source
+approach. Normal SQLite writes serialize during application. The supported
+concurrency contract is this SQLite application; porting to another database
+requires reviewing transaction isolation and testing concurrent code creation.
+A manual edit committed before the initial snapshot is treated as the starting
+price; an edit committed after this import may intentionally replace its price.
+
+### Retry and interruption recovery
+
+A double click or POST retry with the same valid signed token returns the same
+import, whether Processing, Completed, or Failed. It never reprocesses it or
+reapplies its prices. Refresh the result page to check a Processing submission.
+Tokens expire after one hour and cannot be used by another user.
+
+Opening a **new upload page** creates a new token. Uploading even the exact same
+workbook through that page is an intentional new import, using current product
+prices and producing new history. Failed workbooks are not stored; correct and
+upload them again through a new page.
+
+Pending imports older than one hour are marked Failed on uploads and history /
+result visits. Recovery also has a command:
 
 ```bash
+python manage.py recover_price_imports
+```
+
+Interrupted parse work has made no price changes. An interrupted apply
+transaction rolls back on connection/process termination. Completion is atomic,
+so a committed import is already marked Completed. Recovery uses a conditional
+pending-state update, and the original worker checks this state in its apply
+transaction: it cannot later apply a recovered submission. One hour is a simple
+lease for this synchronous local app, not a background-job heartbeat. An active
+request taking longer than an hour may be expired by another request; open a
+new upload page after investigating the delay.
+
+### Limits and measured capacity
+
+| Limit | Value |
+| --- | --- |
+| Compressed upload | 5 MiB |
+| Total declared decompressed ZIP member sizes | 50 MiB |
+| ZIP entries | 2000 |
+| Columns on any worksheet | 100 (A–CV), checked from actual XML cells |
+| Header search | First 25 rows on the first worksheet |
+| Data row span after headers | 10000, including blanks |
+| Physical row coordinate on any worksheet | At most 10025 |
+
+The ZIP/XML inspection prevents forged worksheet dimensions from hiding
+out-of-bounds cells. defusedxml rejects unsafe XML entities. Compressed files
+are not extracted to disk; raw uploads are not retained. Django spools payloads
+above 1 MiB to temporary storage. The 5 MiB application limit is checked after
+Django receives the upload; a future deployment must also bound request size at
+its HTTP server. These limits reduce resource abuse but are not a guarantee
+against every hostile document or memory pattern.
+
+The capacity test generates 10000 products and a synthetic workbook with 10000
+data rows × 100 populated columns, applies all 10000 changes, and verifies all
+10000 audit records in an isolated SQLite test database. Its file sizes and
+import time are printed on every run. One local Python 3.10 / Django 5.2.20 /
+openpyxl 3.1.5 run used 2261257 compressed bytes and 32419344 decompressed bytes,
+and took **63.70 seconds** to import (the complete 46-test suite took 91.35 seconds,
+including setup and workbook generation). The upper bound can be slow for a synchronous request;
+split large files for interactive use. These measurements are
+machine-dependent, not a service-level guarantee. Shared strings, unusually
+large cells, and concurrent users can increase memory/time. Parsing scans
+worksheet XML before openpyxl parsing, trading an extra pass for reliable bounds.
+Product snapshots scan the catalog twice; this intentionally simple approach is
+suited to a small catalog, rather than millions of products.
+
+## Repository structure
+
+- `manage.py`, `demo/settings.py`, `demo/urls.py`: standalone local Django project.
+  The directory name `demo` is retained to avoid unnecessary project churn.
+- `excel_product_updater/models.py`, `codes.py`: products, import history, and
+  shared code normalization.
+- `excel_product_updater/services/excel_prices.py`: bounded parsing, validation,
+  grouping, transactions and recovery, independent of HTTP.
+- `excel_product_updater/forms.py`, `admin.py`, `templates/`: signed upload form,
+  permission checks, Admin navigation and paginated results.
+- `excel_product_updater/migrations/`: versioned schema and prior navigation
+  metadata. Historical tableless navigation labels were translated to English;
+  their model names and migration dependencies are preserved. Migrations contain
+  no business data.
+- `excel_product_updater/management/commands/`: demo seeding and recovery.
+- `tests/`: parser, service, Admin/security and full-capacity regression tests.
+- `examples/`, `scripts/create_example.py`: reproducible synthetic workbook.
+- `.github/workflows/tests.yml`: checks/tests on Python 3.10, 3.12 and 3.14.
+
+## Tests and checks
+
+```bash
+source .venv/bin/activate
 python manage.py test tests
 python manage.py check
-python manage.py makemigrations --check --dry-run
+python manage.py makemigrations --dry-run --check
 ```
 
-## Keeping the scope small
+Tests create and destroy their own test database. They do not migrate, flush,
+or modify an existing development/store database. The capacity test is included
+in the normal suite; run only that measurement with:
 
-Start with one worksheet and one store workflow. Fuzzy matching, creating
-products, inventory updates, scheduled imports, complex spreadsheets, and
-supporting multiple store platforms are outside the initial scope. Updating
-columns other than price is also deferred.
+```bash
+python manage.py test tests.test_capacity
+```
 
-Local packaging is included so developers can install the app into a Django
-project. The package has not been published. If we later publish a Python
-package, confirm its name first and check that it installs correctly.
+The suite covers matching, normalization, leading zeros, suffixes, duplicate
+groups, prices, formulas, header placement, corrupt and oversized files,
+worksheet limits, unchanged-write avoidance, rollback, submission retries,
+concurrent-edit detection, interruption recovery, permissions, CSRF, escaping,
+pagination, history retention and demo idempotency. The local verification run passed all **46 tests**, system checks, migration
+consistency checks, dependency checks and whitespace checks. It uses Python 3.10; the other matrix versions are configured for CI and are not
+claimed as locally tested.
 
-Never commit customer spreadsheets, catalog exports, databases, or credentials.
-Use `private_data/` for local private files; it is ignored by Git. Review changes
-before committing. The ignore rules do not remove files already tracked by Git.
+## Scope, contributions and license
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the small-change workflow. No remote
+push, deployment, publication or repository visibility changes are part of setup.
+
+The repository already has an [MIT license](LICENSE); it is retained verbatim,
+with no new ownership claim. The user's store importer and tests were inspected
+read-only as requested and informed this implementation's grouping, snapshot,
+transaction and audit design. Store-specific product fields, crawler tests,
+Vietnamese UI and unrelated features were not brought over. No source-repository
+license file was found at its root. Before redistributing substantial adapted
+code, the maintainer must confirm they own or have permission to license that
+source under this repository's MIT terms. Existing MIT terms here do not grant
+rights to someone else's source. No store database, secrets, media, customer
+data or identifying audit history was copied.
+
+For an interview: “I built a Django Admin workflow that validates Excel price
+files, groups normalized product codes and updates only unambiguous products.
+Each import has persistent row-level evidence grouped by code. I used Decimal
+validation, signed submission IDs and an atomic transaction to prevent unsafe
+prices, duplicate application and partial audit history. I also recheck product
+snapshots so a manual edit made during processing requires review.”

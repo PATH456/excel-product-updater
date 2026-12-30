@@ -1,0 +1,8 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<p><a href="{% url 'admin:excel_product_updater_product_changelist' %}">Products</a> · <a href="{% url 'admin:excel_product_updater_uploadprices_changelist' %}">New upload</a></p>
+<table><thead><tr><th>Started</th><th>Filename</th><th>Uploader snapshot</th><th>Status</th><th>Grouped counts</th><th>Finished</th></tr></thead><tbody>
+{% for run in page %}<tr><td>{{ run.created_at }}</td><td><a href="{% url 'admin:price_results' run.pk %}">{{ run.filename }}</a></td><td>{{ run.staff_name }}</td><td>{{ run.get_status_display }}</td><td>{% for label, count in run.outcome_counts %}{{ label }}: {{ count }}{% if not forloop.last %}; {% endif %}{% endfor %}</td><td>{{ run.finished_at|default_if_none:"—" }}</td></tr>{% empty %}<tr><td colspan="6">No imports yet.</td></tr>{% endfor %}
+</tbody></table>
+{% include "excel_product_updater/admin/pagination.html" %}
+{% endblock %}

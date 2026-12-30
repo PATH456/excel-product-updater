@@ -17,9 +17,9 @@ class Migration(migrations.Migration):
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
             ],
             options={
-                'verbose_name': 'Cập nhật giá từ file Excel',
-                'verbose_name_plural': 'Cập nhật giá từ file Excel',
-                'permissions': [('access_price_updater', 'Có thể truy cập trang cập nhật giá từ file Excel')],
+                'verbose_name': 'Update prices from Excel',
+                'verbose_name_plural': 'Update prices from Excel',
+                'permissions': [('access_price_updater', 'Can access the Excel price update page')],
                 'managed': False,
                 'default_permissions': (),
             },
