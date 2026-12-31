@@ -12,8 +12,8 @@ import history, a reproducible example workbook, and automated tests.
 ## See the workflow
 
 1. Sign in to Django Admin and open **Upload prices from Excel**.
-2. Upload a workbook with **Product Code**, **Product Name**, and **Price** on row 1.
-3. The importer matches codes and applies valid price changes.
+2. Upload a workbook (valid Excel file)
+3. The importer matches product codes and applies valid price changes.
 4. Review the saved results and return to them through **Price import history**.
 
 ![Excel upload form in Django Admin](docs/images/upload.png)
