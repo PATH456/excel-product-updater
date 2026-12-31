@@ -89,6 +89,21 @@ class AdminTests(TestCase):
         self.assertEqual(self.product.price, 200)
 
 
+    def test_view_only_staff_cannot_use_workflow_menu_entries(self):
+        """Hide upload and history shortcuts from viewers and block their direct URLs."""
+        viewer = get_user_model().objects.create_user(username='menu-viewer', is_staff=True)
+        viewer.user_permissions.add(Permission.objects.get(codename='view_product'))
+        self.client.force_login(viewer)
+        response = self.client.get(reverse('admin:index'))
+        self.assertNotContains(response, 'Upload prices from Excel')
+        self.assertNotContains(response, 'Price import history')
+        for name in ['uploadprices', 'priceimporthistory']:
+            with self.subTest(workflow=name):
+                url = reverse(f'admin:excel_product_updater_{name}_changelist')
+                self.assertEqual(self.client.get(url).status_code, 403)
+                self.assertEqual(self.client.post(url).status_code, 403 if name == 'uploadprices' else 405)
+        self.assertFalse(PriceImport.objects.exists())
+
     def test_workflow_registrations_have_no_record_editing_routes(self):
         """Keep workflow entries from exposing add, edit, or delete pages."""
         for name in ['uploadprices', 'priceimporthistory']:
@@ -175,6 +190,24 @@ class AdminTests(TestCase):
         unchanged = import_prices(make_workbook([('A1', 'A', 200)]), self.staff, uuid4())
         self.assertContains(self.client.get(reverse('admin:price_results', args=[unchanged.pk])), 'Unchanged')
 
+
+    def test_history_pagination_and_automatic_recovery(self):
+        """Show 30 imports per page and mark stalled imports as failed on a history visit."""
+        PriceImport.objects.bulk_create([
+            PriceImport(staff_name='staff', filename=f'{index}.xlsx') for index in range(31)
+        ])
+        old = PriceImport.objects.first()
+        PriceImport.objects.filter(pk=old.pk).update(created_at=timezone.now() - timedelta(hours=2))
+        # Use the menu route to verify recovery through the page staff actually open.
+        url = reverse('admin:excel_product_updater_priceimporthistory_changelist')
+        first = self.client.get(url)
+        second = self.client.get(url, {'page': 2})
+        self.assertEqual(len(first.context['page']), 30)
+        self.assertEqual(len(second.context['page']), 1)
+        self.assertEqual(first.context['page'].paginator.count, 31)
+        old.refresh_from_db()
+        self.assertEqual(old.status, 'failed')
+        self.assertEqual(PriceImport.objects.filter(status='pending').count(), 30)
 
     def test_spreadsheet_and_filename_html_are_escaped(self):
         """Display uploaded HTML as text so it cannot become active page content."""

@@ -1,7 +1,8 @@
 # Contributing
 
-Keep this a small standalone Django Admin application. Read the README's input,
-transaction and retry contracts before changing behavior.
+Keep this a small standalone Django Admin application. Read [the architecture guide](docs/architecture.md) for the input,
+transaction, and retry rules before changing behavior. See [the testing guide](docs/testing.md)
+for focused test commands and regression scenarios.
 
 1. Create a branch and install `requirements.txt` in a virtual environment.
 2. Use synthetic products/workbooks only. Never commit databases, real catalog
