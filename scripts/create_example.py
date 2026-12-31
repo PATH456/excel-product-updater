@@ -7,7 +7,6 @@ def main():
     workbook = Workbook()
     sheet = workbook.active
     sheet.title = 'Demo prices'
-    sheet.append(['Synthetic example — no real business data'])
     sheet.append(['Product Code', 'Product Name', 'Price', 'Notes'])
     for row in [
         ['DEMO-TV100-A', 'Demo television', 429, 'Updated after seed_demo'],
@@ -17,10 +16,10 @@ def main():
         ['DEMO-FAN20', 'Demo fan', 0, 'Skipped: zero'],
         ['UNKNOWN-99', 'No matching product', 100, 'Skipped: unknown'],
         ['', 'Missing code', 15, 'Needs review'],
-        ['INVALID-PRICE', 'Ambiguous price text', '15.000', 'Needs review; use 15000'],
+        ['INVALID-PRICE', 'Too many decimal places', '15.001', 'Needs review; no rounding is applied'],
     ]:
         sheet.append(row)
-    sheet.freeze_panes = 'A3'
+    sheet.freeze_panes = 'A2'
     for name, width in [('A', 28), ('B', 35), ('C', 15), ('D', 45)]:
         sheet.column_dimensions[name].width = width
     path = Path(__file__).resolve().parent.parent / 'examples' / 'demo_prices.xlsx'

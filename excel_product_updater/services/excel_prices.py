@@ -1,7 +1,7 @@
 """Bounded workbook parsing, grouped validation, and atomic audited price changes.
 
 Adapted in structure from the user's store importer, with independent English
-validation, strict text precision, unchanged-write avoidance and recovery checks.
+validation, unchanged-write avoidance and recovery checks.
 """
 from collections import Counter, defaultdict
 from datetime import timedelta
@@ -27,7 +27,6 @@ MAX_UNCOMPRESSED_BYTES = 50 * 1024 * 1024
 MAX_ARCHIVE_ENTRIES = 2000
 MAX_ROWS = 10000
 MAX_COLUMNS = 100
-HEADER_ROWS = 25
 HEADERS = ('Product Code', 'Product Name', 'Price')
 PRODUCT_FIELDS = ('pk', 'name', 'code', 'price', 'updated_at')
 STALE_AFTER = timedelta(hours=1)
@@ -38,12 +37,12 @@ class WorkbookError(ValueError):
 
 
 def parse_price(value):
-    """Text is ungrouped decimal notation with at most two fractional digits."""
+    """Accept plain decimal prices that represent exact cents, including trailing zeros."""
     if isinstance(value, bool) or not isinstance(value, (str, int, float, Decimal)):
         raise ValueError('Price must be a number.')
     text = str(value).strip()
-    if isinstance(value, str) and not re.fullmatch(r'\d+(?:\.\d{1,2})?', text):
-        raise ValueError('Use plain decimal text, such as 15000 or 15000.00, without thousands separators; at most two decimal digits.')
+    if not re.fullmatch(r'[+-]?(?:\d+(?:\.\d*)?|\.\d+)', text):
+        raise ValueError('Use plain decimal numbers, such as 15000 or 15000.00, without thousands separators or formulas.')
     try:
         price = Decimal(text)
         if not price.is_finite() or price < 0 or price > Decimal('9999999999.99'):
@@ -78,19 +77,20 @@ def validate_archive(upload):
                 with archive.open(entry) as stream:
                     for _, element in iterparse(stream, events=('end',)):
                         if element.tag == namespace + 'row':
-                            if int(element.attrib.get('r', 0)) > MAX_ROWS + HEADER_ROWS:
-                                raise WorkbookError('Worksheet exceeds the physical row limit (10000 data rows plus up to 25 header rows).')
+                            if int(element.attrib.get('r', 0)) > MAX_ROWS + 1:
+                                raise WorkbookError('Worksheet exceeds the physical row limit (10000 data rows plus one header row).')
                         elif element.tag == namespace + 'c':
                             column, row = coordinate_from_string(element.attrib['r'])
                             if column_index_from_string(column) > MAX_COLUMNS:
                                 raise WorkbookError('Worksheet exceeds the 100-column limit.')
-                            if row > MAX_ROWS + HEADER_ROWS:
+                            if row > MAX_ROWS + 1:
                                 raise WorkbookError('Worksheet exceeds the physical row limit.')
                         element.clear()
     upload.seek(0)
 
 
 def read_workbook(upload):
+    """Require headers on row 1 of the first sheet and keep source details for each row."""
     workbook = None
     try:
         if Path(upload.name).suffix.lower() != '.xlsx':
@@ -105,6 +105,7 @@ def read_workbook(upload):
         if not workbook.worksheets:
             raise WorkbookError('Workbook has no worksheets.')
         sheet = workbook.worksheets[0]
+        # Read actual cells instead of trusting the workbook's reported used range.
         sheet.reset_dimensions()
         header = None
         rows = []
@@ -116,12 +117,9 @@ def read_workbook(upload):
                     raise WorkbookError('Required headers must not be duplicated.')
                 if all(key in values for key in keys):
                     header = [values.index(key) for key in keys]
-                    header_row = row_number
                     continue
-                if row_number >= HEADER_ROWS:
-                    raise WorkbookError('Required headers Product Code, Product Name and Price must appear together within the first 25 rows.')
-                continue
-            if row_number - header_row > MAX_ROWS:
+                raise WorkbookError('The first row must contain Product Code, Product Name and Price headers.')
+            if row_number > MAX_ROWS + 1:
                 raise WorkbookError('Worksheet exceeds 10000 physical data rows, including blank rows.')
             if all(cell.value is None or str(cell.value).strip() == '' for cell in cells):
                 continue
@@ -148,7 +146,7 @@ def read_workbook(upload):
                     error = str(exc)
             rows.append({'source': source, 'code': normalize_code(code), 'price': price, 'error': error})
         if header is None:
-            raise WorkbookError('Required headers Product Code, Product Name and Price were not found.')
+            raise WorkbookError('The first row must contain Product Code, Product Name and Price headers.')
         if not rows:
             raise WorkbookError('Worksheet has no nonblank data rows.')
         return sheet.title, rows
@@ -162,6 +160,7 @@ def read_workbook(upload):
 
 
 def group_products(products):
+    """Keep all products for each matching key so duplicate matches remain visible."""
     matches = defaultdict(list)
     for product in products:
         code = normalize_code(product['code'])
@@ -171,8 +170,10 @@ def group_products(products):
 
 
 def classify_rows(rows, products):
+    """Choose an outcome for each code group without writing any price changes."""
     groups = defaultdict(list)
     for row in rows:
+        # Missing codes stay separate: two blank codes do not identify the same product.
         groups[row['code'] or ('missing', row['source']['row'])].append(row)
     results = []
     for group in groups.values():
@@ -223,10 +224,12 @@ def recover_interrupted_imports():
 
 
 def import_prices(upload, user, request_id):
+    """Process an upload once and save its price changes and results in one transaction."""
     recover_interrupted_imports()
     run, created = PriceImport.objects.get_or_create(pk=request_id, defaults={
         'created_by': user, 'staff_name': user.get_username(), 'filename': Path(upload.name).name[:255],
     })
+    # Repeated submissions reuse the first run, including pending or failed runs.
     if not created:
         return run
     worksheet = ''
@@ -249,6 +252,7 @@ def import_prices(upload, user, request_id):
                     result.product_id = None
                 if result.outcome not in ('updated', 'unchanged'):
                     continue
+                # Preserve manual edits made since the initial product snapshot.
                 if current.get(result.normalized_code) != snapshot[result.normalized_code]:
                     result.outcome = 'review'
                     result.explanation = 'Product changed during processing. Review it and upload again; no price was applied.'
@@ -256,6 +260,7 @@ def import_prices(upload, user, request_id):
                 if result.outcome == 'unchanged':
                     continue
                 product = snapshot[result.normalized_code][0]
+                # Check the original values again as part of the price update itself.
                 updated = Product.objects.filter(
                     pk=product['pk'], name=product['name'], code=product['code'],
                     price=product['price'], updated_at=product['updated_at'],
@@ -265,6 +270,7 @@ def import_prices(upload, user, request_id):
                     result.explanation = 'Product changed during processing; no price was applied.'
             for result in results:
                 result.run = run
+            # Price changes and their history either commit together or roll back together.
             PriceImportResult.objects.bulk_create(results, batch_size=200)
             counts = dict(Counter(result.outcome for result in results))
             PriceImport.objects.filter(pk=run.pk).update(

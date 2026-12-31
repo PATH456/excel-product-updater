@@ -10,6 +10,8 @@ from .codes import normalize_code
 
 
 class Product(models.Model):
+    """Store the original code alongside a unique key used for matching uploads."""
+
     code = models.CharField(max_length=100, help_text="Unique after ignoring case, whitespace and ASCII hyphens.")
     normalized_code = models.CharField(max_length=200, unique=True, editable=False)
     name = models.CharField(max_length=200)
@@ -30,9 +32,11 @@ class Product(models.Model):
             raise ValidationError({'code': 'A product with this normalized code already exists.'})
 
     def save(self, *args, **kwargs):
+        # Direct saves may bypass form validation, so also refresh the matching key here.
         self.normalized_code = normalize_code(self.code)
         if not self.normalized_code:
             raise ValidationError('Product code must not be empty after normalization.')
+        # A partial code update must save its matching key in the same write.
         if kwargs.get('update_fields') is not None and 'code' in kwargs['update_fields']:
             kwargs['update_fields'] = set(kwargs['update_fields']) | {'normalized_code'}
         super().save(*args, **kwargs)
@@ -42,6 +46,8 @@ class Product(models.Model):
 
 
 class PriceImport(models.Model):
+    """Track one upload, its processing state, and a summary of the saved results."""
+
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
     staff_name = models.CharField(max_length=150)
@@ -69,8 +75,11 @@ class PriceImport(models.Model):
 
 
 class PriceImportResult(models.Model):
+    """Save one code group's outcome and original details for later review."""
+
     run = models.ForeignKey(PriceImport, on_delete=models.CASCADE, related_name='results')
     product = models.ForeignKey(Product, null=True, on_delete=models.SET_NULL)
+    # Keep these details even if the linked product is renamed or deleted.
     product_name = models.TextField(blank=True)
     product_code = models.TextField(blank=True)
     normalized_code = models.TextField(blank=True)

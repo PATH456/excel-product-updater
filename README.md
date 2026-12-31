@@ -85,7 +85,8 @@ the ZIP/XML contents and rejects macro-enabled workbooks even if renamed.
 The **first worksheet** supplies data; later worksheets are ignored for price
 updates but still undergo archive and physical dimension safety checks.
 
-All three headers must appear on one row within the first 25 rows:
+All three headers must appear on the first row. Title or blank rows above the
+headers are not supported:
 
 | Header | Meaning |
 | --- | --- |
@@ -95,7 +96,7 @@ All three headers must appear on one row within the first 25 rows:
 
 Header matching ignores case, trims whitespace, and collapses repeated
 whitespace. Columns can be reordered and extra columns are allowed. Duplicate
-required headers in the header search region are rejected, as are missing
+required headers in the first row are rejected, as are missing
 headers. Data starts immediately after the header row. Entirely blank rows are
 ignored; a row with only an extra-column value is not blank and requires review
 for its missing code. Blank rows still consume the physical row budget.
@@ -142,13 +143,13 @@ formatting. Numeric values must fit the range and represent exact cents; no
 rounding is applied. Python converts the numeric value's decimal string into
 `Decimal`; price calculations do not use floating-point arithmetic.
 
-Text prices must be unsigned digits with an optional decimal point followed by
-one or two decimal digits. Surrounding whitespace is ignored. Use `15000`,
-`15000.0`, or `15000.00`. Do not use commas, grouping spaces, currency symbols,
-exponents, or thousands separators. **Text `15.000` is rejected**, because it
-may mean fifteen thousand. Even redundant third/fourth fractional digits in
-text are rejected. An underlying numeric value of `15` displayed as `15.000`
-is accepted as fifteen. Set the actual Excel numeric value deliberately.
+Text prices use plain decimal notation. Surrounding whitespace, an optional
+leading sign, and forms such as `.50` or `1.` are accepted, but negative prices
+are rejected. Extra trailing zeros are allowed: `100.0000` means `100`, and
+`1.2300` means `1.23`. Values must represent exact cents; `1.001` is rejected
+without rounding. Do not use commas, grouping spaces, currency symbols,
+exponents, or thousands separators. **Text `15.000` means fifteen, not fifteen
+thousand.** Use `15000` for fifteen thousand.
 
 Negative, missing, nonnumeric, nonfinite and excessive-precision prices require
 review. They never silently round or overwrite an existing price.
@@ -261,9 +262,9 @@ new upload page after investigating the delay.
 | Total declared decompressed ZIP member sizes | 50 MiB |
 | ZIP entries | 2000 |
 | Columns on any worksheet | 100 (A–CV), checked from actual XML cells |
-| Header search | First 25 rows on the first worksheet |
+| Required header location | Row 1 on the first worksheet |
 | Data row span after headers | 10000, including blanks |
-| Physical row coordinate on any worksheet | At most 10025 |
+| Physical row coordinate on any worksheet | At most 10001 |
 
 The ZIP/XML inspection prevents forged worksheet dimensions from hiding
 out-of-bounds cells. defusedxml rejects unsafe XML entities. Compressed files

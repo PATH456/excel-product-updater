@@ -16,11 +16,13 @@ from excel_product_updater.services.excel_prices import import_prices, MAX_FILE_
 
 class CapacityTests(TestCase):
     def test_ten_thousand_updates_with_one_hundred_populated_columns(self):
+        """Import 10,000 rows with 100 populated columns and verify every price and result."""
         user = get_user_model().objects.create_user(username='capacity-staff', is_staff=True)
         Product.objects.bulk_create([
             Product(code=f'CAP{i:05}', normalized_code=f'CAP{i:05}', name=f'Synthetic {i}', price=10)
             for i in range(10000)
         ], batch_size=200)
+        # Stream workbook creation to avoid holding a million cells in memory.
         book = Workbook(write_only=True)
         sheet = book.create_sheet('Synthetic capacity test')
         sheet.append(['Product Code', 'Product Name', 'Price'] + [f'Extra {i}' for i in range(97)])
@@ -34,6 +36,7 @@ class CapacityTests(TestCase):
         with ZipFile(stream) as archive:
             decompressed_size = sum(item.file_size for item in archive.infolist())
         self.assertLess(decompressed_size, MAX_UNCOMPRESSED_BYTES)
+        # Report timing for reference; pass/fail depends on correctness, not machine speed.
         started = perf_counter()
         run = import_prices(SimpleUploadedFile('capacity.xlsx', stream.getvalue()), user, uuid4())
         elapsed = perf_counter() - started
