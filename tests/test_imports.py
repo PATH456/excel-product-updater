@@ -276,6 +276,7 @@ class ImportTests(TestCase):
         self.assertEqual(run.counts, {'unchanged': 100})
         for result in run.results.all():
             self.assertEqual(result.product_name, result.product.name)
+            self.assertTrue(result.product_name.isascii())
             self.assertEqual(result.new_price, result.product.price)
         self.assertEqual(sum(len(result.source_rows) for result in run.results.all()), 100)
 
@@ -303,7 +304,11 @@ class ImportTests(TestCase):
     def test_seed_is_idempotent_and_preserves_changed_prices(self):
         """Allow repeated demo setup without creating duplicates or resetting edited prices."""
         call_command('seed_demo', stdout=StringIO())
-        Product.objects.filter(code='AQA-RV24QE').update(price=25)
+        Product.objects.filter(code='AQA-RV24QE').update(price=25, name='Old catalog name')
         call_command('seed_demo', stdout=StringIO())
         self.assertEqual(Product.objects.count(), 100)
         self.assertEqual(Product.objects.get(code='AQA-RV24QE').price, Decimal('25'))
+        self.assertEqual(
+            Product.objects.get(code='AQA-RV24QE').name,
+            'Aqua Inverter 2.5 HP Air Conditioner AQA-RV24QE',
+        )

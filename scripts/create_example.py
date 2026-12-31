@@ -46,7 +46,7 @@ def main():
             cell.alignment = Alignment(vertical='center', wrap_text=True)
         for cell in (row[0], row[2]):
             cell.number_format = '@'
-        row[3].number_format = '#,##0.00 "₫"'
+        row[3].number_format = '#,##0.00 "VND"'
         row[3].font = Font(name='Calibri', size=11, bold=True, color='126782')
         row[3].alignment = Alignment(horizontal='right', vertical='center')
         row[4].alignment = Alignment(horizontal='center', vertical='center')

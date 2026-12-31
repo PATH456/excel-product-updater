@@ -13,15 +13,23 @@ DEMO_PRODUCTS = json.loads(
 
 
 class Command(BaseCommand):
-    help = 'Create 100 real catalog products, preserving existing products on repeated runs.'
+    help = 'Create 100 English catalog products and refresh names, preserving existing prices.'
 
     def handle(self, *args, **options):
         created_count = 0
+        renamed_count = 0
         for product in DEMO_PRODUCTS:
             code, name, price = product['code'], product['name'], product['price']
-            _, created = Product.objects.get_or_create(
+            instance, created = Product.objects.get_or_create(
                 normalized_code=normalize_code(code),
                 defaults={'code': code, 'name': name, 'price': Decimal(price)},
             )
             created_count += created
-        self.stdout.write(f'Created {created_count} demo products; existing products were preserved.')
+            if not created and instance.name != name:
+                instance.name = name
+                instance.save(update_fields=['name'])
+                renamed_count += 1
+        self.stdout.write(
+            f'Created {created_count} demo products; refreshed {renamed_count} names; '
+            'existing prices were preserved.'
+        )

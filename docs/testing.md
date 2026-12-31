@@ -107,6 +107,9 @@ production scaling would need separate measurement and design work.
 6. Edit a workbook price and upload through a new form to see an Updated result;
    upload again to confirm that it is now Unchanged.
 
-The screenshots in the README were rendered from the actual Admin templates,
-using synthetic products in a temporary in-memory database. They do not show a
-store database or private catalog.
+The screenshots in the README are rendered from the actual Admin templates,
+using English catalog products and illustrative price changes in a temporary
+in-memory database. Regenerate them with `python scripts/create_screenshots.py`
+(requires Google Chrome or Chromium). The results table highlights previous and
+applied prices. Original spreadsheet values remain saved in the database for
+audit purposes and are omitted from the results table.

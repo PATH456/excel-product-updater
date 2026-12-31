@@ -1,4 +1,24 @@
 {% extends "admin/base_site.html" %}
+{% block extrastyle %}
+{{ block.super }}
+<style>
+  .price-results { width: 100%; border-collapse: separate; border-spacing: 0; }
+  .price-results th, .price-results td { padding: 16px; vertical-align: top; }
+  .price-results th { white-space: nowrap; }
+  .price-results .product-name { display: block; margin-bottom: 6px; font-weight: 600; }
+  .price-results .product-code { color: var(--body-quiet-color); font-size: 12px; }
+  .price-results .previous-price { background: rgba(184, 132, 50, 0.10); border-left: 3px solid #b88432; }
+  .price-results .applied-price { background: rgba(39, 130, 105, 0.10); border-left: 3px solid #278269; }
+  .price-results th.previous-price, .price-results th.applied-price { font-weight: 700; color: var(--body-fg); }
+  .price-results .price-value { text-align: right; white-space: nowrap; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .price-results .currency { display: block; font-size: 11px; font-weight: normal; margin-top: 4px; color: var(--body-quiet-color); }
+  .price-results .not-applied { font-size: 13px; font-weight: normal; color: var(--body-quiet-color); }
+  .price-results .outcome { white-space: nowrap; font-weight: 600; }
+  .price-results .outcome-updated { color: var(--body-fg); border-left: 3px solid #278269; }
+  .price-results .explanation { max-width: 340px; }
+  .price-results-scroll { overflow-x: auto; margin-top: 24px; }
+</style>
+{% endblock %}
 {% block content %}
 <p><a href="{% url 'admin:excel_product_updater_priceimporthistory_changelist' %}">Import history</a> · <a href="{% url 'admin:excel_product_updater_uploadprices_changelist' %}">New upload</a> · <a href="{% url 'admin:excel_product_updater_product_changelist' %}">Current products</a></p>
 <p>{{ run.filename }} · Worksheet: {{ run.worksheet|default:"—" }} · Uploader: {{ run.staff_name }}</p>
@@ -6,12 +26,16 @@
 {% if run.error %}<p class="errornote">{{ run.error }}</p>{% endif %}
 {% if run.status == 'pending' %}<p>This submission is processing. Refresh this page for its results. Interrupted imports expire after one hour.</p>{% endif %}
 <p>Counts represent grouped product codes, not spreadsheet rows. Each missing code is a separate result. {% for label, count in run.outcome_counts %}{{ label }}: {{ count }}{% if not forloop.last %}; {% endif %}{% endfor %}</p>
-<p>Prices below are historical snapshots. Proposed prices on review or skipped results were not applied. See Products for current prices.</p>
-<table><thead><tr><th>Product snapshot</th><th>Previous price</th><th>Proposed / applied price</th><th>Outcome</th><th>Explanation</th><th>Original spreadsheet values</th></tr></thead><tbody>
+<p>Compare the previous database price with the price saved after this import. Unchanged prices required no update. Review and skipped results were not applied. All prices are historical snapshots in VND; see Products for current prices.</p>
+<div class="price-results-scroll">
+<table class="price-results"><thead><tr><th>Product</th><th class="previous-price">Previous price<span class="currency">VND</span></th><th class="applied-price">Applied price<span class="currency">VND</span></th><th>Outcome</th><th>Explanation</th></tr></thead><tbody>
 {% for result in page %}<tr>
-<td>{{ result.product_code }}<br>{{ result.product_name }}</td><td>{{ result.old_price|default_if_none:"—" }}</td><td>{{ result.new_price|default_if_none:"—" }}</td><td>{{ result.get_outcome_display }}</td><td>{{ result.explanation }}</td>
-<td>{% for source in result.source_rows %}<p>Row {{ source.row }}: Code: {{ source.code }}; Name: {{ source.name }}; Price: {{ source.price }} (Excel cell types: {{ source.types }})</p>{% endfor %}</td>
-</tr>{% empty %}<tr><td colspan="6">No result records.</td></tr>{% endfor %}
+<td><span class="product-name">{{ result.product_name }}</span><span class="product-code">{{ result.product_code }}</span></td>
+<td class="previous-price price-value">{% if result.old_price != None %}{{ result.old_price|floatformat:"2g" }}{% else %}—{% endif %}</td>
+<td class="applied-price price-value">{% if result.outcome == 'updated' or result.outcome == 'unchanged' %}{{ result.new_price|floatformat:"2g" }}{% else %}<span class="not-applied">Not applied</span>{% endif %}</td>
+<td class="outcome outcome-{{ result.outcome }}">{{ result.get_outcome_display }}</td><td class="explanation">{{ result.explanation }}</td>
+</tr>{% empty %}<tr><td colspan="5">No result records.</td></tr>{% endfor %}
 </tbody></table>
+</div>
 {% include "excel_product_updater/admin/pagination.html" %}
 {% endblock %}

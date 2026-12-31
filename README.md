@@ -1,9 +1,13 @@
 # Excel product price updater
 
-Store staff need to update product prices from spreadsheets without opening and
-editing every product individually. I built a Django Admin workflow that matches
-product codes, applies valid price changes, and shows which products were
-updated, skipped, or need review.
+The retailer has a website showcasing more than **4,000 products and their
+prices**. Updating prices meant staff had to open and edit each product
+individually, making routine price changes time-consuming.
+
+I built a Django Admin tool that lets staff **upload an Excel price list**. It
+reads the spreadsheet, finds matching products by product code, and automatically
+updates their prices in the database used by the website. Staff can then review
+which prices changed, which stayed the same, and which rows need attention.
 
 This repository is a standalone demonstration of that store workflow using
 100 real electronics and appliance products from the local catalog and an English
@@ -13,18 +17,19 @@ workbook, and automated tests.
 ## See the workflow
 
 1. Sign in to Django Admin and open **Upload prices from Excel**.
-2. Upload a workbook (valid Excel file)
+2. Upload an Excel workbook with **Product Code**, **Product Name**, and **Price** headers.
 3. The importer matches product codes and applies valid price changes.
 4. Review the saved results and return to them through **Price import history**.
 
 ![Excel upload form in Django Admin](docs/images/upload.png)
 
-![Saved import results showing updated, unchanged, skipped, and review outcomes](docs/images/results.png)
+![Import results with English product names and highlighted previous and applied prices in VND](docs/images/results.png)
 
-These screenshots show the actual Admin templates with synthetic demo data.
+These screenshots show the actual Admin pages with English catalog products.
+The results example uses illustrative price changes to show the comparison.
 
 The [demo workbook](examples/demo_prices.xlsx) contains 100 real catalog products
-with full Vietnamese product names, model numbers, and database snapshot prices
+with full English product names, model numbers, and database snapshot prices
 in VND. Product codes stay identical to the database for reliable matching;
 **Model Number** is separate where the stored code is only part of the model.
 HTML entities in product names are decoded for readability.
@@ -55,8 +60,9 @@ with `.venv\Scripts\activate`.
 
 Open <http://127.0.0.1:8000/admin/>, sign in, and upload
 [examples/demo_prices.xlsx](examples/demo_prices.xlsx).
-`seed_demo` creates 100 catalog products and preserves existing prices on later
-runs. Regenerate the example workbook with `python scripts/create_example.py`.
+`seed_demo` creates 100 catalog products and refreshes their English names while
+preserving existing prices on later runs. Regenerate the example workbook with
+`python scripts/create_example.py`.
 
 The local settings use SQLite, `DEBUG=False`, and a public demo-only secret.
 `--insecure` lets the development server serve Admin CSS with debugging disabled.
@@ -120,8 +126,8 @@ and performance limits.
 
 ## Scope and tradeoffs
 
-The application processes uploads during the web request and targets small
-catalogs. It reads the catalog twice to detect changes, and large workbooks can
+The application processes uploads during the web request. It reads the catalog
+twice to detect changes, and large workbooks can
 make staff wait. The capacity test demonstrates correctness at the documented
 limit; it does not establish a production response-time guarantee or measured
 staff time savings.

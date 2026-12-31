@@ -157,6 +157,11 @@ price, outcome and explanation. Import history has 30 imports per page; results
 have 50 groups per page and include **all four outcomes**. Empty counts on a
 failed import mean no successful results were committed.
 
+The results table highlights previous and applied prices in VND. Updated and
+unchanged results show the saved price; review and skipped results show
+**Not applied**. Raw spreadsheet values remain stored in `source_rows` for audit
+purposes but are not displayed as a table column.
+
 Deleting a product or user sets its audit reference to null. Snapshots remain.
 Historical imported prices do not change when a later import or manual edit
 changes the product's current price. Imports are not editable/deletable through
