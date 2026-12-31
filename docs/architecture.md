@@ -248,3 +248,16 @@ its HTTP server. These limits reduce resource abuse but are not a guarantee
 against every hostile document or memory pattern.
 
 See the [testing guide](testing.md#capacity-and-performance) for the capacity test and measured runtime.
+
+## Source and licensing context
+
+The repository already has an [MIT license](../LICENSE); it is retained verbatim,
+with no new ownership claim. The user's store importer and tests were inspected
+read-only as requested and informed this implementation's grouping, snapshot,
+transaction and audit design. Store-specific product fields, crawler tests,
+Vietnamese UI and unrelated features were not brought over. No source-repository
+license file was found at its root. Before redistributing substantial adapted
+code, the maintainer must confirm they own or have permission to license that
+source under this repository's MIT terms. Existing MIT terms here do not grant
+rights to someone else's source. No store database, secrets, media, customer
+data or identifying audit history was copied.

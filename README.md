@@ -1,46 +1,29 @@
 # Excel product price updater
 
-Store staff need to update product prices from spreadsheets without opening and
-editing every product individually. I built a Django Admin workflow that matches
-product codes, applies valid price changes, and shows which products were
-updated, skipped, or need review.
+I built this project to help a store update product prices from Excel instead
+of editing each product by hand. It matches spreadsheet codes to website
+products, checks the prices, and keeps a history of each upload.
 
-This repository is a standalone demonstration of that store workflow using
-synthetic products and an English interface. It includes the importer, saved
-import history, a reproducible example workbook, and automated tests.
+The goal is a reusable Django package that other developers can install in an
+existing store project, with a review step before staff apply price changes.
+**The current version is a standalone demo: it applies valid changes when the
+file is uploaded. Package installation and review before applying are planned.**
 
-## See the workflow
+## What it does
 
-1. Sign in to Django Admin and open **Upload prices from Excel**.
-2. Upload a workbook with **Product Code**, **Product Name**, and **Price** on row 1.
-3. The importer matches codes and applies valid price changes.
-4. Review the saved results and return to them through **Price import history**.
+- Reads an Excel file and finds products by code.
+- Updates valid prices and leaves problem rows for staff to check.
+- Handles duplicate rows and keeps existing prices when duplicates disagree.
+- Protects manual edits made while an upload is running.
+- Saves the old price, new price, and result for later review.
 
-![Excel upload form in Django Admin](docs/images/upload.png)
+For example, a product priced at **399** becomes **429** when its spreadsheet
+row contains 429. A row with an unknown code is skipped, and a conflicting
+price is flagged for review.
 
-![Saved import results showing updated, unchanged, skipped, and review outcomes](docs/images/results.png)
+## Try the demo
 
-These screenshots show the actual Admin templates with synthetic demo data.
-
-For example, after running `seed_demo`, the sample workbook produces:
-
-| Product code | Before | Spreadsheet price | Result |
-| --- | --- | --- | --- |
-| `DEMO-TV100-A` | 399.00 | 429.00 | Updated; equivalent duplicate rows are grouped |
-| `DEMO-TV100-A2` | 499.00 | 499.00 | Unchanged; no product write |
-| `00123` | 19.00 | 24.50 | Updated; leading zeros are preserved |
-| `DEMO-FAN20` | 59.00 | 0 | Skipped; existing price kept |
-| `UNKNOWN-99` | No product | 100 | Skipped; no product created |
-
-The workbook also includes a missing code and an invalid price for review.
-Its eight source rows produce seven grouped results: **2 Updated, 1 Unchanged,
-2 Needs review, and 2 Skipped**. Repeating an upload through a new form uses the
-current prices, so later results may contain more Unchanged groups.
-
-## Run locally
-
-Use Python 3.10–3.14. Dependencies are Django 5.2, openpyxl for Excel files, and
-defusedxml for safe XML parsing.
+Use Python 3.10–3.14. The demo uses made-up products and needs no store data.
 
 ```bash
 python3 -m venv .venv
@@ -52,102 +35,52 @@ python manage.py seed_demo
 python manage.py runserver --insecure
 ```
 
-On Windows, create the environment with `python -m venv .venv` and activate it
-with `.venv\Scripts\activate`.
+On Windows, use `python -m venv .venv` and activate with
+`.venv\Scripts\activate`.
 
-Open <http://127.0.0.1:8000/admin/>, sign in, and upload
-[examples/demo_prices.xlsx](examples/demo_prices.xlsx).
-`seed_demo` creates four sample products and preserves existing prices on later
-runs. Regenerate the example workbook with `python scripts/create_example.py`.
+Open <http://127.0.0.1:8000/admin/>, sign in, and choose **Upload prices from
+Excel**. Upload [demo_prices.xlsx](examples/demo_prices.xlsx), then open the
+results or **Price import history**.
 
-The local settings use SQLite, `DEBUG=False`, and a public demo-only secret.
-`--insecure` lets the development server serve Admin CSS with debugging disabled.
-These settings are for local demonstration; do not expose this server publicly.
-No store database, private workbook, or real credentials are needed.
+The spreadsheet needs these headers on **row 1**:
 
-## How it works
+| Product Code | Product Name | Price |
+| --- | --- | --- |
+| DEMO-TV100-A | Demo television | 429 |
 
-```mermaid
-flowchart LR
-    Admin[Admin upload page] --> Form[Validate file and submission token]
-    Form --> Service[Read workbook and match product codes]
-    Service --> DB[(Save prices and import results)]
-    DB --> Results[Results and import history]
-```
+The first demo upload produces **2 Updated, 1 Unchanged, 2 Needs review, and
+2 Skipped** results. Repeating it may produce more Unchanged results.
 
-| Part | Responsibility |
-| --- | --- |
-| `demo/` | Runnable Django configuration and Admin URLs |
-| `excel_product_updater/admin.py`, `forms.py`, `templates/` | Staff interface, permissions, and upload validation |
-| `excel_product_updater/services/excel_prices.py` | Workbook reading, matching, duplicate handling, and transaction logic |
-| `excel_product_updater/models.py`, `codes.py` | Products, historical results, and shared code normalization |
-| `tests/` | Reader, import, Admin, concurrency, and capacity tests |
-| `examples/`, `scripts/` | Synthetic workbook and its generator |
+The settings and development server are for local use only.
 
-The importer uses normalized **product codes**, keeping leading zeros and
-suffixes significant. Equal duplicate rows update a product once; conflicting
-rows require review. Prices use `Decimal`: `100.0000` is accepted as 100, while
-`1.001` is rejected without rounding.
+## Screenshots
 
-Signed request IDs prevent a repeated submission from applying twice. Product
-changes and their results commit in one transaction, and concurrent manual edits
-are preserved for review. Invalid rows do not prevent unrelated valid groups
-from updating.
+![Upload an Excel price file](docs/images/upload.png)
 
-See [Architecture and import rules](docs/architecture.md) for the data model,
-workbook contract, access control, limits, and recovery behavior.
+![Review saved results after an upload](docs/images/results.png)
 
-## How I verify it
+Both screenshots use made-up demo data.
 
-The suite contains **53 tests** organized around observable behavior:
+## Tests
 
-| Test file | What it verifies |
-| --- | --- |
-| [test_reader.py](tests/test_reader.py) | Headers, prices, codes, formulas, corrupt files, and workbook limits |
-| [test_imports.py](tests/test_imports.py) | Matching, duplicates, retries, rollback, recovery, and saved history |
-| [test_admin.py](tests/test_admin.py) | Upload pages, permissions, CSRF, HTML escaping, and pagination |
-| [test_concurrency.py](tests/test_concurrency.py) | A manual edit through a separate connection survives an import |
-| [test_capacity.py](tests/test_capacity.py) | 10,000 price updates and result records from a 100-column workbook |
+There are **53 automated tests** checking that:
+
+- Excel files and prices are read correctly.
+- Products are matched correctly, including duplicate codes.
+- Failed imports undo their price changes.
+- Only authorized staff can upload files and view history.
+- Manual edits are preserved, and 10,000 rows can be processed correctly.
 
 ```bash
 python manage.py test tests
-python manage.py check
-python manage.py makemigrations --dry-run --check
 ```
 
-Tests use an isolated test database. The capacity test is included in the full
-suite and can take around two minutes including workbook generation. See the
-[testing guide](docs/testing.md) for focused commands, concrete test scenarios,
-and performance limits.
+Tests use a separate test database. The full suite includes a large-file test
+and can take around two minutes.
 
-## Scope and tradeoffs
+## More details
 
-The application processes uploads during the web request and targets small
-catalogs. It reads the catalog twice to detect changes, and large workbooks can
-make staff wait. The capacity test demonstrates correctness at the documented
-limit; it does not establish a production response-time guarantee or measured
-staff time savings.
-
-Django Admin supplies the interface and authentication. Import history preserves
-old values and source rows so staff can investigate changes after an upload.
-
-## Contributing and license
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the development workflow. The project
-uses the [MIT license](LICENSE).
-
-<details>
-<summary>Source and licensing context</summary>
-
-The repository already has an [MIT license](LICENSE); it is retained verbatim,
-with no new ownership claim. The user's store importer and tests were inspected
-read-only as requested and informed this implementation's grouping, snapshot,
-transaction and audit design. Store-specific product fields, crawler tests,
-Vietnamese UI and unrelated features were not brought over. No source-repository
-license file was found at its root. Before redistributing substantial adapted
-code, the maintainer must confirm they own or have permission to license that
-source under this repository's MIT terms. Existing MIT terms here do not grant
-rights to someone else's source. No store database, secrets, media, customer
-data or identifying audit history was copied.
-
-</details>
+- [Architecture and spreadsheet rules](docs/architecture.md)
+- [Test files, examples, and commands](docs/testing.md)
+- [Contributing](CONTRIBUTING.md)
+- [MIT license](LICENSE) and [source context](docs/architecture.md#source-and-licensing-context)
