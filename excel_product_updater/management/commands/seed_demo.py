@@ -1,24 +1,24 @@
 from decimal import Decimal
+import json
+from pathlib import Path
 
 from django.core.management.base import BaseCommand
 
 from ...codes import normalize_code
 from ...models import Product
 
-DEMO_PRODUCTS = [
-    ('DEMO-TV100-A', 'Demo television', '399.00'),
-    ('DEMO-TV100-A2', 'Demo television plus', '499.00'),
-    ('00123', 'Demo leading-zero accessory', '19.00'),
-    ('DEMO-FAN20', 'Demo fan', '59.00'),
-]
+DEMO_PRODUCTS = json.loads(
+    (Path(__file__).resolve().parents[2] / 'demo_products.json').read_text(encoding='utf-8')
+)
 
 
 class Command(BaseCommand):
-    help = 'Create synthetic demo products, preserving existing prices on repeated runs.'
+    help = 'Create 100 real catalog products, preserving existing products on repeated runs.'
 
     def handle(self, *args, **options):
         created_count = 0
-        for code, name, price in DEMO_PRODUCTS:
+        for product in DEMO_PRODUCTS:
+            code, name, price = product['code'], product['name'], product['price']
             _, created = Product.objects.get_or_create(
                 normalized_code=normalize_code(code),
                 defaults={'code': code, 'name': name, 'price': Decimal(price)},

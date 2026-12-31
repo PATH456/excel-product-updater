@@ -264,8 +264,8 @@ class ImportTests(TestCase):
         product.refresh_from_db()
         self.assertEqual(product.price, Decimal('100'))
 
-    def test_checked_in_synthetic_workbook(self):
-        """Check that the example workbook produces the documented mix of outcomes."""
+    def test_checked_in_catalog_workbook(self):
+        """Check that all 100 workbook rows match seeded names, codes and prices."""
         from pathlib import Path
         call_command('seed_demo', stdout=StringIO())
         path = Path(__file__).resolve().parent.parent / 'examples' / 'demo_prices.xlsx'
@@ -273,8 +273,11 @@ class ImportTests(TestCase):
             SimpleUploadedFile(path.name, path.read_bytes()), self.user, uuid4(),
         )
         self.assertEqual(run.status, 'completed', run.error)
-        self.assertEqual(run.counts, {'updated': 2, 'unchanged': 1, 'review': 2, 'skipped': 2})
-        self.assertEqual(sum(len(result.source_rows) for result in run.results.all()), 8)
+        self.assertEqual(run.counts, {'unchanged': 100})
+        for result in run.results.all():
+            self.assertEqual(result.product_name, result.product.name)
+            self.assertEqual(result.new_price, result.product.price)
+        self.assertEqual(sum(len(result.source_rows) for result in run.results.all()), 100)
 
     def test_pending_repeated_submission_returns_without_processing(self):
         """Return an existing pending import without reading or applying another workbook."""
@@ -300,7 +303,7 @@ class ImportTests(TestCase):
     def test_seed_is_idempotent_and_preserves_changed_prices(self):
         """Allow repeated demo setup without creating duplicates or resetting edited prices."""
         call_command('seed_demo', stdout=StringIO())
-        Product.objects.filter(code='00123').update(price=25)
+        Product.objects.filter(code='AQA-RV24QE').update(price=25)
         call_command('seed_demo', stdout=StringIO())
-        self.assertEqual(Product.objects.count(), 4)
-        self.assertEqual(Product.objects.get(code='00123').price, Decimal('25'))
+        self.assertEqual(Product.objects.count(), 100)
+        self.assertEqual(Product.objects.get(code='AQA-RV24QE').price, Decimal('25'))

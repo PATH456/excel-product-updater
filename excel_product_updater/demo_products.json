@@ -1,0 +1,602 @@
+[
+  {
+    "code": "AQA-RV24QE",
+    "name": "Máy Lạnh Aqua Inverter 2.5 HP AQA-RV24QE",
+    "model_number": "AQA-RV24QE",
+    "price": "19990000.00"
+  },
+  {
+    "code": "KAQ-U96 PRO",
+    "name": "Máy lọc nước RO Karofi KAQ-U96 PRO",
+    "model_number": "KAQ-U96 PRO",
+    "price": "4990000.00"
+  },
+  {
+    "code": "TK-AS500-ZVN",
+    "name": "Máy lọc nước điện giải ion kiềm Panasonic TK-AS500-ZVN",
+    "model_number": "TK-AS500-ZVN",
+    "price": "23490000.00"
+  },
+  {
+    "code": "RX12VHP5WB",
+    "name": "Máy Sấy Bơm Nhiệt LG Inverter 12 Kg RX12VHP5WB",
+    "model_number": "RX12VHP5WB",
+    "price": "18490000.00"
+  },
+  {
+    "code": "RS64R53012C/SV",
+    "name": "Tủ lạnh Samsung Inverter 635 Lít RS64R53012C/SV",
+    "model_number": "RS64R53012C/SV",
+    "price": "27190000.00"
+  },
+  {
+    "code": "AN3 15 LUX VN",
+    "name": "Máy nước nóng gián tiếp Ariston 15 lít AN3 15 LUX VN",
+    "model_number": "AN3 15 LUX VN",
+    "price": "4990000.00"
+  },
+  {
+    "code": "KY-R32ACLYUE",
+    "name": "Bếp từ đôi lắp âm Panasonic KY-R32ACLYUE",
+    "model_number": "KY-R32ACLYUE",
+    "price": "5490000.00"
+  },
+  {
+    "code": "PWO-A120-AC",
+    "name": "Bình thủy cầm tay Tiger 1.2 lít PWO-A120-AC",
+    "model_number": "PWO-A120-AC",
+    "price": "1190000.00"
+  },
+  {
+    "code": "2608585877",
+    "name": "Bộ 10 mũi khoan inox Bosch HSS-Co 3.2mm 2608585877",
+    "model_number": "2608585877",
+    "price": "299000.00"
+  },
+  {
+    "code": "KG61A3",
+    "name": "Cây nước nóng lạnh Kangaroo KG61A3",
+    "model_number": "KG61A3",
+    "price": "5590000.00"
+  },
+  {
+    "code": "HBA514BS3",
+    "name": "Lò nướng âm Bosch 71 lít HBA514BS3",
+    "model_number": "HBA514BS3",
+    "price": "11890000.00"
+  },
+  {
+    "code": "BEL524MB2",
+    "name": "Lò vi sóng âm Bosch 20 lít BEL524MB2",
+    "model_number": "BEL524MB2",
+    "price": "12590000.00"
+  },
+  {
+    "code": "R-2348V-BK",
+    "name": "Lò vi sóng Sharp R-2348V-BK 23 lít",
+    "model_number": "R-2348V-BK",
+    "price": "2090000.00"
+  },
+  {
+    "code": "HW-LS50H/XV",
+    "name": "Loa Samsung Music Studio HW-LS50H/XV",
+    "model_number": "HW-LS50H/XV",
+    "price": "5790000.00"
+  },
+  {
+    "code": "Clean",
+    "name": "Bộ 3 lõi lọc thô Livotec Crystal Clean",
+    "model_number": "Crystal Clean",
+    "price": "169000.00"
+  },
+  {
+    "code": "AW10-BD4657U1M(GN)",
+    "name": "Máy Giặt Aqua Inverter 10 kg AW10-BD4657U1M(GN)",
+    "model_number": "AW10-BD4657U1M(GN)",
+    "price": "8990000.00"
+  },
+  {
+    "code": "EWF1124D3EC",
+    "name": "Máy giặt Electrolux Inverter 11 kg EWF1124D3EC",
+    "model_number": "EWF1124D3EC",
+    "price": "10890000.00"
+  },
+  {
+    "code": "WF120M5",
+    "name": "Máy Giặt Hisense Inverter 10.5 kg WF120M5",
+    "model_number": "WF120M5",
+    "price": "13390000.00"
+  },
+  {
+    "code": "FX1412N5S",
+    "name": "Máy Giặt LG Inverter 12 kg FX1412N5S",
+    "model_number": "FX1412N5S",
+    "price": "10890000.00"
+  },
+  {
+    "code": "WW14BB944DGHSV",
+    "name": "Máy Giặt Samsung AI Inverter 14 kg WW14BB944DGHSV",
+    "model_number": "WW14BB944DGHSV",
+    "price": "12390000.00"
+  },
+  {
+    "code": "WD090MJA08VN",
+    "name": "Máy Giặt Sấy Xiaomi Inverter 9/6kg WD090MJA08VN",
+    "model_number": "WD090MJA08VN",
+    "price": "8490000.00"
+  },
+  {
+    "code": "ES-TN101EN-DG",
+    "name": "Máy giặt Sharp 10 kg ES-TN101EN-DG",
+    "model_number": "ES-TN101EN-DG",
+    "price": "5390000.00"
+  },
+  {
+    "code": "DW-P12HV-W",
+    "name": "Máy hút ẩm Sharp DW-P12HV-W",
+    "model_number": "DW-P12HV-W",
+    "price": "4790000.00"
+  },
+  {
+    "code": "060197C0K0",
+    "name": "Máy hút bụi công nghiệp Bosch GAS 12-25 – 060197C0K0",
+    "model_number": "060197C0K0",
+    "price": "6190000.00"
+  },
+  {
+    "code": "GC-12IS35",
+    "name": "Máy lạnh Casper Inverter 1.5 HP GC-12IS35",
+    "model_number": "GC-12IS35",
+    "price": "9090000.00"
+  },
+  {
+    "code": "CFS-24FGYF",
+    "name": "Máy lạnh Comfee 2.5 HP CFS-24FGYF",
+    "model_number": "CFS-24FGYF",
+    "price": "12890000.00"
+  },
+  {
+    "code": "KG12ACI",
+    "name": "Máy lạnh Kangaroo Inverter 1.5 HP KG12ACI",
+    "model_number": "KG12ACI",
+    "price": "7990000.00"
+  },
+  {
+    "code": "IAC18B1",
+    "name": "Máy lạnh LG Inverter 2 HP IAC18B1",
+    "model_number": "IAC18B1",
+    "price": "25590000.00"
+  },
+  {
+    "code": "MSCE-10CRFN8",
+    "name": "Máy lạnh Midea Inverter 1 HP MSCE-10CRFN8",
+    "model_number": "MSCE-10CRFN8",
+    "price": "6890000.00"
+  },
+  {
+    "code": "NIS-C12R2T62",
+    "name": "Máy lạnh Nagakawa Inverter 1.5 HP NIS-C12R2T62",
+    "model_number": "NIS-C12R2T62",
+    "price": "7590000.00"
+  },
+  {
+    "code": "AR60H13D1MWNSV",
+    "name": "Máy lạnh Samsung Inverter 1.5 HP AR60H13D1MWNSV",
+    "model_number": "AR60H13D1MWNSV",
+    "price": "13090000.00"
+  },
+  {
+    "code": "SW13IAA4DI-5VN",
+    "name": "Máy Lạnh Shinflow Inverter 1.5 HP SW13IAA4DI-5VN",
+    "model_number": "SW13IAA4DI-5VN",
+    "price": "10790000.00"
+  },
+  {
+    "code": "TBI-10CSD/TPHI",
+    "name": "Máy lạnh TCL Inverter 1 HP TBI-10CSD/TPHI",
+    "model_number": "TBI-10CSD/TPHI",
+    "price": "6590000.00"
+  },
+  {
+    "code": "FCFC60DVM/RZFC60EVM",
+    "name": "Máy lạnh âm trần Daikin 2.5 HP FCFC60DVM/RZFC60EVM",
+    "model_number": "FCFC60DVM/RZFC60EVM",
+    "price": "40990000.00"
+  },
+  {
+    "code": "ASC-12W/N2C5-VN",
+    "name": "Máy lạnh Xiaomi Mijia Eco Inverter 1.5 HP ASC-12W/N2C5-VN",
+    "model_number": "ASC-12W/N2C5-VN",
+    "price": "10090000.00"
+  },
+  {
+    "code": "AS20GPBK0",
+    "name": "Máy lọc không khí LG PuriCare Aero Furniture AS20GPBK0",
+    "model_number": "AS20GPBK0",
+    "price": "8490000.00"
+  },
+  {
+    "code": "HPN622VH",
+    "name": "Máy lọc nước nóng lạnh Hòa Phát HPN622VH",
+    "model_number": "HPN622VH",
+    "price": "6190000.00"
+  },
+  {
+    "code": "KG12S1H1",
+    "name": "Máy lọc nước Hydrogen Kangaroo KG12S1H1",
+    "model_number": "KG12S1H1",
+    "price": "4590000.00"
+  },
+  {
+    "code": "SMS4ECI01P",
+    "name": "Máy rửa chén độc lập Bosch SMS4ECI01P",
+    "model_number": "SMS4ECI01P",
+    "price": "17590000.00"
+  },
+  {
+    "code": "CDW-10F60TB",
+    "name": "Máy rửa chén độc lập Comfee CDW-10F60TB",
+    "model_number": "CDW-10F60TB",
+    "price": "8690000.00"
+  },
+  {
+    "code": "HDW-F6012S",
+    "name": "Máy rửa chén độc lập Hafele HDW-F6012S",
+    "model_number": "HDW-F6012S",
+    "price": "14590000.00"
+  },
+  {
+    "code": "NP-6V4MU",
+    "name": "Máy Rửa Chén Panasonic NP-6V4MU",
+    "model_number": "NP-6V4MU",
+    "price": "23690000.00"
+  },
+  {
+    "code": "DW70H73YCFESV",
+    "name": "Máy Rửa Chén Samsung DW70H73YCFESV",
+    "model_number": "DW70H73YCFESV",
+    "price": "17990000.00"
+  },
+  {
+    "code": "EDH803J5SCR",
+    "name": "Máy sấy bơm nhiệt Electrolux 8 kg EDH803J5SCR",
+    "model_number": "EDH803J5SCR",
+    "price": "17290000.00"
+  },
+  {
+    "code": "HP8108/00",
+    "name": "Máy sấy tóc Philips HP8108/00",
+    "model_number": "HP8108/00",
+    "price": "339000.00"
+  },
+  {
+    "code": "AES20H-SLE2",
+    "name": "Máy nước nóng gián tiếp Aqua 20 lít AES20H-SLE2",
+    "model_number": "AES20H-SLE2",
+    "price": "3690000.00"
+  },
+  {
+    "code": "Tempo Lite 5000",
+    "name": "Máy nước nóng trực tiếp Atlantic Tempo Lite 5000",
+    "model_number": "Tempo Lite 5000",
+    "price": "2890000.00"
+  },
+  {
+    "code": "JPV-H18W",
+    "name": "Nồi cơm cao tần áp suất Tiger 1.8 lít JPV-H18W",
+    "model_number": "JPV-H18W",
+    "price": "12090000.00"
+  },
+  {
+    "code": "SR-CL188WRAM",
+    "name": "Nồi cơm điện tử Panasonic 1.8 lít SR-CL188WRAM",
+    "model_number": "SR-CL188WRAM",
+    "price": "1890000.00"
+  },
+  {
+    "code": "KS-COM1029MV",
+    "name": "Nồi cơm điện tử Sharp 1 lít KS-COM1029MV",
+    "model_number": "KS-COM1029MV",
+    "price": "1890000.00"
+  },
+  {
+    "code": "RC-18NMFVN(WT)",
+    "name": "Nồi cơm điện tử Toshiba 1.8 lít RC-18NMFVN(WT)",
+    "model_number": "RC-18NMFVN(WT)",
+    "price": "3190000.00"
+  },
+  {
+    "code": "E2600",
+    "name": "Khung treo tivi di dộng Ergotek E2600",
+    "model_number": "E2600",
+    "price": "2490000.00"
+  },
+  {
+    "code": "BOSS-88-BLDC",
+    "name": "Quạt đứng Boss 5 cánh BOSS-88-BLDC",
+    "model_number": "BOSS-88-BLDC",
+    "price": "2490000.00"
+  },
+  {
+    "code": "PJ-CD404V-W",
+    "name": "Quạt tuần hoàn Sharp 9 cánh PJ-CD404V-W",
+    "model_number": "PJ-CD404V-W",
+    "price": "3190000.00"
+  },
+  {
+    "code": "55Y76",
+    "name": "Google Tivi QLED Coocaa 4K 55 Inch 55Y76",
+    "model_number": "55Y76",
+    "price": "12990000.00"
+  },
+  {
+    "code": "100U7S",
+    "name": "Smart Tivi Mini LED Hisense AI 4K 100 inch 100U7S",
+    "model_number": "100U7S",
+    "price": "61490000.00"
+  },
+  {
+    "code": "27LX6TDGA",
+    "name": "Màn hình giải trí di động LG 27 inch 27LX6TDGA",
+    "model_number": "27LX6TDGA",
+    "price": "20390000.00"
+  },
+  {
+    "code": "K-100XR30M2",
+    "name": "Google Tivi Sony 4K 100 inch K-100XR30M2",
+    "model_number": "K-100XR30M2",
+    "price": "85690000.00"
+  },
+  {
+    "code": "HB-1500CI NEW",
+    "name": "Tủ Đông Alaska Inverter 1460 Lít HB-1500CI NEW",
+    "model_number": "HB-1500CI NEW",
+    "price": "30390000.00"
+  },
+  {
+    "code": "HR09DW",
+    "name": "Tủ lạnh Hisense 94 Lít HR09DW",
+    "model_number": "HR09DW",
+    "price": "3090000.00"
+  },
+  {
+    "code": "F56BG",
+    "name": "Tủ lạnh LG Inverter 580 Lít Multi Door F56BG",
+    "model_number": "F56BG",
+    "price": "16890000.00"
+  },
+  {
+    "code": "NR-XZ520CWKV",
+    "name": "Tủ lạnh Panasonic Inverter 445 Lít Multi Door NR-XZ520CWKV",
+    "model_number": "NR-XZ520CWKV",
+    "price": "17000000.00"
+  },
+  {
+    "code": "MRS72HMPAVN",
+    "name": "Tủ lạnh Xiaomi Inverter 635 Lít MRS72HMPAVN",
+    "model_number": "MRS72HMPAVN",
+    "price": "12190000.00"
+  },
+  {
+    "code": "3372",
+    "name": "Ấm đun nước bằng inox 304 Smartcook 2.5L – SM 3372",
+    "model_number": "SM 3372",
+    "price": "289000.00"
+  },
+  {
+    "code": "KIT-2.2WK",
+    "name": "Ấm đun tráng men Fujihoro KIT-2.2WK",
+    "model_number": "KIT-2.2WK",
+    "price": "789000.00"
+  },
+  {
+    "code": "JTM-125",
+    "name": "Ấm pha trà đa năng Joyoung 1.5 lít JTM-125",
+    "model_number": "JTM-125",
+    "price": "789000.00"
+  },
+  {
+    "code": "SHD1217",
+    "name": "Bình đun siêu tốc Sunhouse 1.7 lít SHD1217",
+    "model_number": "SHD1217",
+    "price": "489000.00"
+  },
+  {
+    "code": "HS-K1703X",
+    "name": "Bình đun siêu tốc Hafele 1.7 lít HS-K1703X",
+    "model_number": "HS-K1703X",
+    "price": "689000.00"
+  },
+  {
+    "code": "KG-20SK3",
+    "name": "Bình đun siêu tốc Kangaroo 2 lít KG-20SK3",
+    "model_number": "KG-20SK3",
+    "price": "359000.00"
+  },
+  {
+    "code": "SIB-3879",
+    "name": "Bàn ủi hơi nước BlueStone SIB-3879",
+    "model_number": "SIB-3879",
+    "price": "839000.00"
+  },
+  {
+    "code": "NI-GSG060WRA",
+    "name": "Bàn ủi hơi nước đứng Panasonic NI-GSG060WRA",
+    "model_number": "NI-GSG060WRA",
+    "price": "2190000.00"
+  },
+  {
+    "code": "AIS6020/70",
+    "name": "Bàn ủi hơi nước đứng Philips AIS6020/70",
+    "model_number": "AIS6020/70",
+    "price": "5390000.00"
+  },
+  {
+    "code": "ESI4007",
+    "name": "Bàn ủi hơi nước Electrolux ESI4007",
+    "model_number": "ESI4007",
+    "price": "489000.00"
+  },
+  {
+    "code": "GTJ-B10S1",
+    "name": "Bàn ủi hơi nước cầm tay Bear GTJ-B10S1",
+    "model_number": "GTJ-B10S1",
+    "price": "479000.00"
+  },
+  {
+    "code": "1000",
+    "name": "Bàn ủi khô Alaska BL 1000",
+    "model_number": "BL 1000",
+    "price": "289000.00"
+  },
+  {
+    "code": "PID631BB1E",
+    "name": "Bếp từ 3 vùng nấu lắp âm Bosch PID631BB1E",
+    "model_number": "PID631BB1E",
+    "price": "16990000.00"
+  },
+  {
+    "code": "CIH-74T2AD",
+    "name": "Bếp từ 3 vùng nấu Comfee CIH-74T2AD",
+    "model_number": "CIH-74T2AD",
+    "price": "5590000.00"
+  },
+  {
+    "code": "KIC-D63",
+    "name": "Bếp điện từ đôi Karofi KIC-D63",
+    "model_number": "KIC-D63",
+    "price": "8990000.00"
+  },
+  {
+    "code": "E6203IOK",
+    "name": "Bếp từ 3 vùng nấu lắp âm Electrolux E6203IOK",
+    "model_number": "E6203IOK",
+    "price": "12090000.00"
+  },
+  {
+    "code": "CH211E",
+    "name": "Bếp từ đơn Galanz CH211E",
+    "model_number": "CH211E",
+    "price": "989000.00"
+  },
+  {
+    "code": "KG446I",
+    "name": "Bếp từ hồng ngoại ba vùng nấu Kangaroo KG446I",
+    "model_number": "KG446I",
+    "price": "3390000.00"
+  },
+  {
+    "code": "NZ63B5046FK/SV",
+    "name": "Bếp từ âm đa vùng nấu Samsung NZ63B5046FK/SV",
+    "model_number": "NZ63B5046FK/SV",
+    "price": "14690000.00"
+  },
+  {
+    "code": "IC-20S2PV",
+    "name": "Bếp điện từ đơn Toshiba IC-20S2PV",
+    "model_number": "IC-20S2PV",
+    "price": "1290000.00"
+  },
+  {
+    "code": "ICB-6948",
+    "name": "Bếp từ đôi lắp âm BlueStone ICB-6948",
+    "model_number": "ICB-6948",
+    "price": "12090000.00"
+  },
+  {
+    "code": "CEH-217-II",
+    "name": "Bếp từ đôi Hawonkoo CEH-217-II",
+    "model_number": "CEH-217-II",
+    "price": "9990000.00"
+  },
+  {
+    "code": "MK-22",
+    "name": "Bếp từ đôi Junger MK-22",
+    "model_number": "MK-22",
+    "price": "10690000.00"
+  },
+  {
+    "code": "MC-IH3520",
+    "name": "Bếp từ đôi lắp âm Midea MC-IH3520",
+    "model_number": "MC-IH3520",
+    "price": "4190000.00"
+  },
+  {
+    "code": "ACI7324S/BLV",
+    "name": "Bếp từ đôi Whirlpool ACI7324S/BLV",
+    "model_number": "ACI7324S/BLV",
+    "price": "6890000.00"
+  },
+  {
+    "code": "KG8G1C",
+    "name": "Bếp ga đôi Kangaroo KG8G1C",
+    "model_number": "KG8G1C",
+    "price": "719000.00"
+  },
+  {
+    "code": "EHG7202BF",
+    "name": "Bếp ga âm Electrolux EHG7202BF",
+    "model_number": "EHG7202BF",
+    "price": "4190000.00"
+  },
+  {
+    "code": "2TR",
+    "name": "Bếp Gas đôi âm Teka GVI 75 2G AI AL 2TR",
+    "model_number": "GVI 75 2G AI AL 2TR",
+    "price": "4190000.00"
+  },
+  {
+    "code": "RC2000ES",
+    "name": "Bếp hồng ngoại đơn Rapido RC2000ES",
+    "model_number": "RC2000ES",
+    "price": "689000.00"
+  },
+  {
+    "code": "VH-3100HG",
+    "name": "Bếp hồng ngoại đơn Sanaky VH-3100HG",
+    "model_number": "VH-3100HG",
+    "price": "1100000.00"
+  },
+  {
+    "code": "2200W",
+    "name": "Bếp nướng điện Electrolux ETTG1-40BK 2200W",
+    "model_number": "ETTG1-40BK",
+    "price": "1190000.00"
+  },
+  {
+    "code": "GS2621PF",
+    "name": "Bếp nướng không khói Namilux GS2621PF",
+    "model_number": "GS2621PF",
+    "price": "589000.00"
+  },
+  {
+    "code": "HDD8534",
+    "name": "Bếp điện từ đôi Funiki HDD8534",
+    "model_number": "HDD8534",
+    "price": "2989000.00"
+  },
+  {
+    "code": "HC-I7325B",
+    "name": "Bếp từ đôi lắp âm Hafele HC-I7325B",
+    "model_number": "HC-I7325B",
+    "price": "13790000.00"
+  },
+  {
+    "code": "JIC-219",
+    "name": "Bếp từ đơn Joyoung JIC-219",
+    "model_number": "JIC-219",
+    "price": "1490000.00"
+  },
+  {
+    "code": "NICS647",
+    "name": "Bếp từ đơn Nanoco NICS647",
+    "model_number": "NICS647",
+    "price": "1090000.00"
+  },
+  {
+    "code": "MOD.2874",
+    "name": "Bình đun siêu tốc thủy tinh 1.7 lít Ariete MOD.2874",
+    "model_number": "MOD.2874",
+    "price": "689000.00"
+  }
+]

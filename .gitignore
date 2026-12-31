@@ -23,5 +23,5 @@ private_data/
 *.sqlite3-*
 *.sql
 
-# The only versioned spreadsheet is generated entirely from synthetic data.
+# The versioned demo workbook contains the requested 100-product catalog snapshot.
 !examples/demo_prices.xlsx

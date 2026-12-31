@@ -6,8 +6,9 @@ product codes, applies valid price changes, and shows which products were
 updated, skipped, or need review.
 
 This repository is a standalone demonstration of that store workflow using
-synthetic products and an English interface. It includes the importer, saved
-import history, a reproducible example workbook, and automated tests.
+100 real electronics and appliance products from the local catalog and an English
+interface. It includes the importer, saved import history, a reproducible example
+workbook, and automated tests.
 
 ## See the workflow
 
@@ -22,20 +23,17 @@ import history, a reproducible example workbook, and automated tests.
 
 These screenshots show the actual Admin templates with synthetic demo data.
 
-For example, after running `seed_demo`, the sample workbook produces:
+The [demo workbook](examples/demo_prices.xlsx) contains 100 real catalog products
+with full Vietnamese product names, model numbers, and database snapshot prices
+in VND. Product codes stay identical to the database for reliable matching;
+**Model Number** is separate where the stored code is only part of the model.
+HTML entities in product names are decoded for readability.
 
-| Product code | Before | Spreadsheet price | Result |
-| --- | --- | --- | --- |
-| `DEMO-TV100-A` | 399.00 | 429.00 | Updated; equivalent duplicate rows are grouped |
-| `DEMO-TV100-A2` | 499.00 | 499.00 | Unchanged; no product write |
-| `00123` | 19.00 | 24.50 | Updated; leading zeros are preserved |
-| `DEMO-FAN20` | 59.00 | 0 | Skipped; existing price kept |
-| `UNKNOWN-99` | No product | 100 | Skipped; no product created |
-
-The workbook also includes a missing code and an invalid price for review.
-Its eight source rows produce seven grouped results: **2 Updated, 1 Unchanged,
-2 Needs review, and 2 Skipped**. Repeating an upload through a new form uses the
-current prices, so later results may contain more Unchanged groups.
+The workbook includes a filterable table, alternating row colors, frozen headers
+and codes, wrapped names, and VND price formatting. Prices are catalog snapshots,
+not live retail quotes. After `seed_demo`, an unedited upload produces **100
+Unchanged** results. Edit prices to demonstrate updates. Invalid-row and duplicate
+scenarios remain covered by the automated tests.
 
 ## Run locally
 
@@ -57,7 +55,7 @@ with `.venv\Scripts\activate`.
 
 Open <http://127.0.0.1:8000/admin/>, sign in, and upload
 [examples/demo_prices.xlsx](examples/demo_prices.xlsx).
-`seed_demo` creates four sample products and preserves existing prices on later
+`seed_demo` creates 100 catalog products and preserves existing prices on later
 runs. Regenerate the example workbook with `python scripts/create_example.py`.
 
 The local settings use SQLite, `DEBUG=False`, and a public demo-only secret.
@@ -82,7 +80,7 @@ flowchart LR
 | `excel_product_updater/services/excel_prices.py` | Workbook reading, matching, duplicate handling, and transaction logic |
 | `excel_product_updater/models.py`, `codes.py` | Products, historical results, and shared code normalization |
 | `tests/` | Reader, import, Admin, concurrency, and capacity tests |
-| `examples/`, `scripts/` | Synthetic workbook and its generator |
+| `examples/`, `scripts/` | Catalog workbook and its generator |
 
 The importer uses normalized **product codes**, keeping leading zeros and
 suffixes significant. Equal duplicate rows update a product once; conflicting
@@ -147,7 +145,8 @@ Vietnamese UI and unrelated features were not brought over. No source-repository
 license file was found at its root. Before redistributing substantial adapted
 code, the maintainer must confirm they own or have permission to license that
 source under this repository's MIT terms. Existing MIT terms here do not grant
-rights to someone else's source. No store database, secrets, media, customer
-data or identifying audit history was copied.
+rights to someone else's source. The demo catalog includes only product codes,
+names, model numbers and prices from the local product database. No credentials,
+customer data or audit history are included.
 
 </details>

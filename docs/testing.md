@@ -102,9 +102,10 @@ production scaling would need separate measurement and design work.
 1. Run migrations, create a superuser, and run `python manage.py seed_demo`.
 2. Start the local server and open **Products** in Admin.
 3. Upload `examples/demo_prices.xlsx` through **Upload prices from Excel**.
-4. Confirm 2 Updated, 1 Unchanged, 2 Needs review, and 2 Skipped results.
+4. Confirm 100 Unchanged results for the unedited catalog workbook.
 5. Open Products to inspect current prices, then revisit the saved import history.
-6. Open a new upload form and upload again: the previously updated prices now match.
+6. Edit a workbook price and upload through a new form to see an Updated result;
+   upload again to confirm that it is now Unchanged.
 
 The screenshots in the README were rendered from the actual Admin templates,
 using synthetic products in a temporary in-memory database. They do not show a

@@ -5,8 +5,9 @@ transaction, and retry rules before changing behavior. See [the testing guide](d
 for focused test commands and regression scenarios.
 
 1. Create a branch and install `requirements.txt` in a virtual environment.
-2. Use synthetic products/workbooks only. Never commit databases, real catalog
-   exports, `.env` files, credentials, media or customer information.
+2. Use synthetic products/workbooks for tests. The bundled 100-product demo
+   catalog is an explicitly requested exception. Never commit databases, unrelated
+   catalog exports, `.env` files, credentials, media or customer information.
 3. Keep interface text, comments, tests and documentation in English.
 4. Add meaningful regression tests for behavior changes. Use Django's isolated
    test database; do not point tests at development or store databases.
@@ -22,7 +23,7 @@ current product state. Do not remove transactional audit writes, the pending
 state recovery fence, or unchanged-product write avoidance without replacing
 their guarantees and tests.
 
-The example workbook is synthetic and reproducible with
+The example workbook uses the bundled catalog snapshot and is reproducible with
 `python scripts/create_example.py`. Other spreadsheets stay ignored by Git.
 Confirm licensing permission for any contributed/adapted third-party code;
 see the README's provenance note and existing MIT license.
