@@ -133,7 +133,7 @@ limit; it does not establish a production response-time guarantee or measured
 staff time savings.
 
 Django Admin supplies the interface and authentication. Import history preserves
-old values and source rows so staff can investigate changes after an upload.
+old values and source rows so staff can investigate changes after an upload..
 
 ## Contributing and license
 
